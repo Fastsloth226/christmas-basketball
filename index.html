@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1b2e" />
+  <title>크리스마스 오락실 농구 대결 1v1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Festive string lights along the very top -->
+    <div class="holiday-lights" aria-hidden="true">
+      <span class="bulb b-red"></span>
+      <span class="bulb b-gold"></span>
+      <span class="bulb b-green"></span>
+      <span class="bulb b-blue"></span>
+      <span class="bulb b-red"></span>
+      <span class="bulb b-gold"></span>
+      <span class="bulb b-green"></span>
+      <span class="bulb b-blue"></span>
+      <span class="bulb b-red"></span>
+      <span class="bulb b-gold"></span>
+    </div>
+
+    <!-- Ambient background snow canvas for non-game screens -->
+    <canvas id="bg-snow-canvas" class="bg-snow-canvas" aria-hidden="true"></canvas>
+
+    <!-- Toast Notification -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- ==================== 1. LOBBY SCREEN ==================== -->
+    <section id="screen-lobby" class="screen active">
+      <div class="lobby-inner">
+        <div class="title-badge">
+          <div class="badge-pill">🎄 WINTER ARCADE 1v1 🏀</div>
+          <h1 class="game-title">
+            <span class="title-top">크리스마스</span>
+            <span class="title-main">오락실 농구 대결</span>
+          </h1>
+          <p class="game-subtitle">60초 1:1 슛 대결 · 4연속 골로 징징이 방해 발사!</p>
+        </div>
+
+        <div class="hero-emblem" aria-hidden="true">
+          <div class="emblem-ring">
+            <span class="emblem-ball">🏀</span>
+            <span class="emblem-hat">🎅</span>
+          </div>
+        </div>
+
+        <div class="card lobby-card">
+          <label class="input-label" for="nickname-input">내 닉네임</label>
+          <input
+            id="nickname-input"
+            class="text-input"
+            type="text"
+            maxlength="10"
+            placeholder="플레이어 1"
+            autocomplete="off"
+          />
+
+          <div class="lobby-actions">
+            <button id="btn-create-room" class="btn btn-primary" type="button">
+              <span class="btn-icon">🎁</span>
+              <span>방 만들기</span>
+            </button>
+
+            <button id="btn-show-join" class="btn btn-secondary" type="button">
+              <span class="btn-icon">🔗</span>
+              <span>방 참가하기</span>
+            </button>
+
+            <div id="join-panel" class="join-panel hidden">
+              <div class="join-row">
+                <input
+                  id="room-code-input"
+                  class="text-input code-input"
+                  type="text"
+                  inputmode="text"
+                  maxlength="4"
+                  placeholder="4자리 코드"
+                  autocomplete="off"
+                />
+                <button id="btn-join-room" class="btn btn-gold btn-join-go" type="button">입장</button>
+              </div>
+              <p class="join-hint">호스트에게 받은 4자리 방 코드를 입력하세요</p>
+            </div>
+
+            <button id="btn-practice" class="btn btn-green" type="button">
+              <span class="btn-icon">🤖</span>
+              <span>컴퓨터와 대결하기 (VS AI)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="lobby-tips">
+          <span>❄️ 일반골 2점 · 클린샷 3점</span>
+          <span>🔥 마지막 20초 피버 x2</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. WAITING ROOM SCREEN ==================== -->
+    <section id="screen-waiting" class="screen">
+      <div class="waiting-inner">
+        <div class="waiting-header">
+          <button id="btn-leave-waiting" class="btn-icon-only" type="button" aria-label="로비로 돌아가기">← 로비</button>
+          <span class="waiting-title">대기실</span>
+          <span class="header-spacer"></span>
+        </div>
+
+        <div class="card room-code-card">
+          <div class="room-code-label">방 코드 · QR 스캔으로 바로 입장</div>
+          <div class="room-invite-layout">
+            <div class="room-invite-left">
+              <div id="display-room-code" class="room-code-value">----</div>
+              <div class="room-copy-btns">
+                <button id="btn-copy-code" class="btn btn-gold btn-copy" type="button">코드 복사</button>
+                <button id="btn-copy-link" class="btn btn-secondary btn-copy" type="button">링크 복사</button>
+              </div>
+            </div>
+            <div class="room-qr-wrap">
+              <canvas id="room-qr-canvas" class="room-qr-canvas" width="112" height="112" aria-label="방 초대 QR코드"></canvas>
+              <span class="room-qr-caption">QR 스캔</span>
+            </div>
+          </div>
+          <div id="connection-status-text" class="connection-status">상대방 접속 대기 중...</div>
+        </div>
+
+        <div class="players-grid">
+          <div id="slot-me" class="player-slot">
+            <div class="slot-role">나 (MY)</div>
+            <div id="waiting-my-name" class="slot-name">플레이어 1</div>
+            <div id="waiting-my-status" class="slot-badge waiting">대기 중</div>
+          </div>
+
+          <div class="vs-divider">VS</div>
+
+          <div id="slot-opponent" class="player-slot empty">
+            <div class="slot-role">상대방</div>
+            <div id="waiting-opp-name" class="slot-name">입장 대기...</div>
+            <div id="waiting-opp-status" class="slot-badge offline">미접속</div>
+          </div>
+        </div>
+
+        <div class="waiting-rules-mini">
+          <div>🏀 경기 중 상대 점수는 비공개!</div>
+          <div>⚡ 4연속 골 달성 시 랜덤 징징이 방해 발사!</div>
+        </div>
+
+        <div class="waiting-footer">
+          <button id="btn-ready" class="btn btn-primary btn-large" type="button" disabled>
+            준비 완료
+          </button>
+          <p id="waiting-hint" class="waiting-hint">두 명 모두 입장하면 준비 버튼이 활성화됩니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. IN-GAME SCREEN ==================== -->
+    <section id="screen-game" class="screen">
+      <canvas id="game-canvas" class="game-canvas"></canvas>
+
+      <!-- Top HUD -->
+      <header class="game-hud">
+        <div class="hud-top-row">
+          <div id="hud-timer-box" class="hud-pill timer-pill">
+            <span class="hud-label">TIME</span>
+            <span id="hud-timer" class="hud-value">60.0s</span>
+          </div>
+
+          <div class="hud-pill score-pill">
+            <span class="hud-label">MY SCORE</span>
+            <span id="hud-score" class="hud-value">0</span>
+          </div>
+
+          <div class="hud-controls">
+            <button id="btn-mute" class="hud-icon-btn" type="button" aria-label="음소거 토글" title="소리 켜기/끄기">🔊</button>
+            <button id="btn-game-exit" class="hud-icon-btn" type="button" aria-label="나가기" title="로비로 나가기">✕</button>
+          </div>
+        </div>
+
+        <!-- 4-Streak Attack Gauge -->
+        <div class="hud-gauge-row">
+          <div class="gauge-label">
+            <span>⚡ 4연속 방해</span>
+            <span id="hud-combo-badge" class="combo-mini">0연속</span>
+          </div>
+          <div id="attack-gauge" class="gauge-slots" aria-label="4연속 골 게이지">
+            <span class="gauge-slot"></span>
+            <span class="gauge-slot"></span>
+            <span class="gauge-slot"></span>
+            <span class="gauge-slot"></span>
+          </div>
+          <div id="hud-mode-tag" class="mode-tag">1:1 대결</div>
+        </div>
+
+        <!-- Fever Time Banner -->
+        <div id="fever-banner" class="fever-banner hidden">
+          🔥 FEVER TIME! 점수 x2 · 골대 이동 🔥
+        </div>
+
+        <!-- Practice Gimmick Test Controls (Practice Mode Only) -->
+        <div id="practice-toolbar" class="practice-toolbar hidden">
+          <span class="practice-tag">기믹 테스트</span>
+          <button id="btn-test-eat" class="practice-btn p-eat" type="button">🍔 먹방</button>
+          <button id="btn-test-rudolph" class="practice-btn p-rudolph" type="button">🦌 루돌프</button>
+          <button id="btn-test-clarinet" class="practice-btn p-clarinet" type="button">🎷 클라리넷</button>
+          <button id="btn-test-fever" class="practice-btn p-fever" type="button" title="남은 시간 20초 피버타임 테스트">🔥 20s</button>
+        </div>
+      </header>
+
+      <!-- Warning / Event Banner (1.2s) -->
+      <div id="warning-banner" class="warning-banner hidden" role="status">
+        <span id="warning-banner-icon" class="warning-icon">⚠️</span>
+        <span id="warning-banner-text" class="warning-text">산타 징징이 출몰!</span>
+      </div>
+
+      <!-- Attack Sent Flash Banner -->
+      <div id="attack-sent-banner" class="attack-sent-banner hidden">
+        🚀 4연속 골! 방해 발사!
+      </div>
+
+      <!-- Queue Indicator -->
+      <div id="gimmick-queue-badge" class="gimmick-queue-badge hidden">
+        대기 방해: <span id="gimmick-queue-count">0</span>
+      </div>
+
+      <!-- Drag Instruction Hint (fades out after first shot) -->
+      <div id="drag-hint" class="drag-hint">
+        ⬇️ 공을 아래로 당겼다 놓아 슛!
+      </div>
+
+      <!-- Countdown Overlay (3 - 2 - 1 - START!) -->
+      <div id="countdown-overlay" class="game-overlay hidden">
+        <div id="countdown-text" class="countdown-number">3</div>
+      </div>
+
+      <!-- Waiting for Opponent Finish Overlay -->
+      <div id="finish-wait-overlay" class="game-overlay hidden">
+        <div class="overlay-card">
+          <div class="spinner">🏀</div>
+          <div class="overlay-title">경기 종료!</div>
+          <div class="overlay-desc">상대방 최종 점수를 불러오는 중...</div>
+        </div>
+      </div>
+
+      <!-- Disconnect Modal during Match -->
+      <div id="disconnect-overlay" class="game-overlay hidden">
+        <div class="overlay-card">
+          <div class="overlay-title">연결이 끊겼습니다</div>
+          <div id="disconnect-reason" class="overlay-desc">상대방과의 연결이 종료되었습니다.</div>
+          <div class="overlay-actions">
+            <button id="btn-dc-result" class="btn btn-gold" type="button">내 기록 보기</button>
+            <button id="btn-dc-lobby" class="btn btn-secondary" type="button">로비로 가기</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. RESULT SCREEN ==================== -->
+    <section id="screen-result" class="screen">
+      <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+      <div class="result-inner">
+        <div class="result-banner">
+          <div id="result-crown" class="result-crown">🏆</div>
+          <h2 id="result-headline" class="result-headline">승리!</h2>
+          <p id="result-subline" class="result-subline">메리 크리스마스! 최고의 슈터!</p>
+        </div>
+
+        <div id="result-scores-grid" class="result-scores-grid">
+          <div id="result-card-me" class="score-card">
+            <div class="score-card-tag">나</div>
+            <div id="res-my-name" class="score-card-name">플레이어 1</div>
+            <div id="res-my-score" class="score-card-num">0</div>
+            <div class="score-card-unit">PTS</div>
+          </div>
+
+          <div id="result-vs-badge" class="result-vs">VS</div>
+
+          <div id="result-card-opp" class="score-card">
+            <div class="score-card-tag">상대</div>
+            <div id="res-opp-name" class="score-card-name">플레이어 2</div>
+            <div id="res-opp-score" class="score-card-num">0</div>
+            <div class="score-card-unit">PTS</div>
+          </div>
+        </div>
+
+        <div class="card stats-card">
+          <table class="stats-table">
+            <thead>
+              <tr>
+                <th id="th-my-name">나</th>
+                <th>기록 항목</th>
+                <th id="th-opp-name">상대</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td id="stat-my-combo" class="stat-val">0</td>
+                <td class="stat-label">최대 연속 골</td>
+                <td id="stat-opp-combo" class="stat-val">-</td>
+              </tr>
+              <tr>
+                <td id="stat-my-made" class="stat-val">0 (0%)</td>
+                <td class="stat-label">슛 성공 / 성공률</td>
+                <td id="stat-opp-made" class="stat-val">-</td>
+              </tr>
+              <tr>
+                <td id="stat-my-attacks" class="stat-val">0회</td>
+                <td class="stat-label">보낸 방해 횟수</td>
+                <td id="stat-opp-attacks" class="stat-val">-</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="rematch-status" class="rematch-status hidden"></div>
+
+        <div class="result-actions">
+          <button id="btn-rematch" class="btn btn-primary" type="button">🔁 다시 하기</button>
+          <button id="btn-back-lobby" class="btn btn-secondary" type="button">🏠 로비로 나가기</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
