@@ -2118,6 +2118,7 @@
       scored: false,
       blocked: false,
       countedResult: false,
+      underAttack: !!game.activeGimmick,
       age: 0,
     });
 
@@ -2216,6 +2217,8 @@
   function handleBallMissed(ball) {
     if (ball.scored || ball.countedResult) return;
     ball.countedResult = true;
+    // Streak protection: misses during (or shot during) an incoming gimmick don't break the streak
+    if (ball.underAttack || game.activeGimmick) return;
     if (game.streak > 0 || game.attackGauge > 0) {
       game.streak = 0;
       game.attackGauge = 0;
