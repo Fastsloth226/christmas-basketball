@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261225c" />
+  <link rel="stylesheet" href="style.css?v=20261225d" />
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 </head>
@@ -43,7 +43,7 @@
             <span class="title-top">크리스마스</span>
             <span class="title-main">오락실 농구 대결</span>
           </h1>
-          <p class="game-subtitle">60초 1:1 슛 대결 · 4연속 골로 징징이 방해 발사!</p>
+          <p class="game-subtitle">60초 1:1 슛 대결 · 5연속 골로 징징이 방해 발사!</p>
         </div>
 
         <div class="hero-emblem" aria-hidden="true">
@@ -170,7 +170,7 @@
 
         <div class="waiting-rules-mini">
           <div>🏀 경기 중 상대 점수가 실시간으로 보여요!</div>
-          <div>⚡ 4연속 골 달성 시 랜덤 징징이 방해 발사!</div>
+          <div>⚡ 5연속 골 달성 시 랜덤 징징이 방해 발사!</div>
         </div>
 
         <div class="waiting-footer">
@@ -213,10 +213,11 @@
         <!-- 4-Streak Attack Gauge -->
         <div class="hud-gauge-row">
           <div class="gauge-label">
-            <span>⚡ 4연속 방해</span>
+            <span>⚡ 5연속 방해</span>
             <span id="hud-combo-badge" class="combo-mini">0연속</span>
           </div>
-          <div id="attack-gauge" class="gauge-slots" aria-label="4연속 골 게이지">
+          <div id="attack-gauge" class="gauge-slots" aria-label="5연속 골 게이지">
+            <span class="gauge-slot"></span>
             <span class="gauge-slot"></span>
             <span class="gauge-slot"></span>
             <span class="gauge-slot"></span>
@@ -248,7 +249,7 @@
 
       <!-- Attack Sent Flash Banner -->
       <div id="attack-sent-banner" class="attack-sent-banner hidden">
-        🚀 4연속 골! 방해 발사!
+        🚀 5연속 골! 방해 발사!
       </div>
 
       <!-- Queue Indicator -->
@@ -358,6 +359,6 @@
     </section>
   </div>
 
-  <script src="app.js?v=20261225c"></script>
+  <script src="app.js?v=20261225d"></script>
 </body>
 </html>

@@ -1723,7 +1723,7 @@
 
   function flashAttackSent(gimmickType) {
     const info = GIMMICK_INFO[gimmickType];
-    dom.attackSentBanner.textContent = `🚀 4연속 골! ${info ? info.name : '방해'} 발사!`;
+    dom.attackSentBanner.textContent = `🚀 5연속 골! ${info ? info.name : '방해'} 발사!`;
     dom.attackSentBanner.classList.remove('hidden');
     dom.attackGauge.classList.add('burst');
     clearTimeout(game.attackBannerTimer);
@@ -2193,7 +2193,7 @@
     SoundEngine.swish(isClean, game.feverActive);
 
     // 4-streak random attack trigger!
-    if (game.attackGauge >= 4) {
+    if (game.attackGauge >= 5) {
       game.attackGauge = 0;
       game.attacksSent += 1;
       const types = ['eat', 'rudolph', 'clarinet'];
