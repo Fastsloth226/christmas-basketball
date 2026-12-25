@@ -20,8 +20,22 @@
   // Court & Hoop Geometry
   const HOOP_BASE_X = 195;
   const HOOP_BASE_Y = 272;
-  const RIM_HALF_W = 47;      // Inner opening ~81px vs ball diameter 42px (~1.93x)
+  const RIM_HALF_W = 43;      // Slightly narrower rim than before (47) so more shots hit the rim
   const RIM_NODE_R = 6.5;
+  // Made-basket window: ball CENTRE must pass this close to the hoop centre.
+  // Physical clearance: inner rim half-width (47) - rim node radius (6.5) - ball radius (21) = 19.5,
+  // Shots that touched the rim must be closer to the centre to drop in (rim-outs otherwise).
+  const SCORE_HALF_WINDOW = 19;
+  const SCORE_HALF_WINDOW_RIM = 13;
+  const RIM_RESTITUTION = 0.68;
+
+  // Hoop movement phases (by elapsed match time)
+  const HOOP_SIDE_START = 20.0;   // 20s~40s: left-right
+  const HOOP_DIAG_START = 40.0;  // 40s~60s: diagonal
+  const HOOP_MOVE_OMEGA = Math.PI / 2; // 4s period; multiples of 20s land back at centre (smooth phase change)
+  const HOOP_SIDE_AMP = 86;
+  const HOOP_DIAG_AMP_X = 78;
+  const HOOP_DIAG_AMP_Y = 34;
   const BB_W = 154;
   const BB_H = 104;
   const BB_OFFSET_Y = -92;    // Backboard top relative to HOOP_BASE_Y
@@ -41,7 +55,7 @@
       name: '산타 징징이 먹방',
       bannerIcon: '🍔',
       bannerText: '산타 징징이 출몰!',
-      duration: 3.5,
+      duration: 2.5,
     },
     rudolph: {
       name: '징징이 루돌프 발차기',
@@ -2317,13 +2331,18 @@
       updateAiOpponent(dt);
     }
 
-    // Compute hoop target position: Fever horizontal sweep + Clarinet erratic shake!
+    // Compute hoop target position by match phase + Clarinet erratic shake!
+    // 0~20s stationary · 20~40s left-right · 40~60s diagonal. Driven by the synced match clock.
     let targetX = HOOP_BASE_X;
     let targetY = HOOP_BASE_Y;
+    const elapsedMatch = MATCH_DURATION - game.timeLeft;
 
-    if (game.feverActive) {
-      game.feverPhase += dt * 1.45;
-      targetX += Math.sin(game.feverPhase) * 86;
+    if (elapsedMatch >= HOOP_DIAG_START) {
+      const s = Math.sin((elapsedMatch - HOOP_DIAG_START) * HOOP_MOVE_OMEGA);
+      targetX += s * HOOP_DIAG_AMP_X;
+      targetY += s * HOOP_DIAG_AMP_Y;
+    } else if (elapsedMatch >= HOOP_SIDE_START) {
+      targetX += Math.sin((elapsedMatch - HOOP_SIDE_START) * HOOP_MOVE_OMEGA) * HOOP_SIDE_AMP;
     }
 
     if (game.activeGimmick && game.activeGimmick.type === 'clarinet') {
@@ -2439,8 +2458,8 @@
           }
 
           // Left & Right Rim Circular Colliders
-          const hitLeft = resolveCircleCollision(b, rimLeftX, game.hoopY, RIM_NODE_R, 0.6);
-          const hitRight = resolveCircleCollision(b, rimRightX, game.hoopY, RIM_NODE_R, 0.6);
+          const hitLeft = resolveCircleCollision(b, rimLeftX, game.hoopY, RIM_NODE_R, RIM_RESTITUTION);
+          const hitRight = resolveCircleCollision(b, rimRightX, game.hoopY, RIM_NODE_R, RIM_RESTITUTION);
           if (hitLeft || hitRight) {
             b.touchedRim = true;
             b.vx += hoopVx * 0.22;
@@ -2454,7 +2473,7 @@
             b.vy > 0 &&
             b.prevY <= game.hoopY + 4 &&
             b.y > game.hoopY + 4 &&
-            Math.abs(b.x - game.hoopX) < RIM_HALF_W - 6
+            Math.abs(b.x - game.hoopX) < (b.touchedRim ? SCORE_HALF_WINDOW_RIM : SCORE_HALF_WINDOW)
           ) {
             handleBallScored(b);
             // Gentle net drag slows ball slightly as it swishes through net
