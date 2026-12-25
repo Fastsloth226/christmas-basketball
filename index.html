@@ -64,6 +64,9 @@
             autocomplete="off"
           />
 
+          <div class="input-label profile-char-label">내 캐릭터</div>
+          <div id="lobby-char-picker" class="char-picker" role="radiogroup" aria-label="내 캐릭터 선택"></div>
+
           <div class="lobby-actions">
             <button id="btn-create-room" class="btn btn-primary" type="button">
               <span class="btn-icon">🎁</span>
@@ -135,6 +138,7 @@
         <div class="players-grid">
           <div id="slot-me" class="player-slot">
             <div class="slot-role">나 (MY)</div>
+            <div id="waiting-my-avatar" class="slot-avatar"></div>
             <div id="waiting-my-name" class="slot-name">플레이어 1</div>
             <div id="waiting-my-status" class="slot-badge waiting">대기 중</div>
           </div>
@@ -143,13 +147,29 @@
 
           <div id="slot-opponent" class="player-slot empty">
             <div class="slot-role">상대방</div>
+            <div id="waiting-opp-avatar" class="slot-avatar"></div>
             <div id="waiting-opp-name" class="slot-name">입장 대기...</div>
             <div id="waiting-opp-status" class="slot-badge offline">미접속</div>
           </div>
         </div>
 
+        <div class="card profile-edit-card">
+          <div class="profile-edit-title">✏️ 내 프로필 (대기실에서도 바꿀 수 있어요)</div>
+          <label class="input-label" for="waiting-nickname-input">내 닉네임</label>
+          <input
+            id="waiting-nickname-input"
+            class="text-input"
+            type="text"
+            maxlength="10"
+            placeholder="닉네임 입력"
+            autocomplete="off"
+          />
+          <div class="input-label profile-char-label">내 캐릭터</div>
+          <div id="waiting-char-picker" class="char-picker" role="radiogroup" aria-label="내 캐릭터 선택"></div>
+        </div>
+
         <div class="waiting-rules-mini">
-          <div>🏀 경기 중 상대 점수는 비공개!</div>
+          <div>🏀 경기 중 상대 점수가 실시간으로 보여요!</div>
           <div>⚡ 4연속 골 달성 시 랜덤 징징이 방해 발사!</div>
         </div>
 
@@ -175,8 +195,13 @@
           </div>
 
           <div class="hud-pill score-pill">
-            <span class="hud-label">MY SCORE</span>
+            <span class="hud-label hud-player-label"><span id="hud-my-avatar" class="hud-avatar"></span><span id="hud-my-name" class="hud-player-name">나</span></span>
             <span id="hud-score" class="hud-value">0</span>
+          </div>
+
+          <div id="hud-opp-pill" class="hud-pill opp-pill">
+            <span class="hud-label hud-player-label"><span id="hud-opp-avatar" class="hud-avatar"></span><span id="hud-opp-name" class="hud-player-name">상대</span></span>
+            <span id="hud-opp-score" class="hud-value">0</span>
           </div>
 
           <div class="hud-controls">
@@ -276,6 +301,7 @@
         <div id="result-scores-grid" class="result-scores-grid">
           <div id="result-card-me" class="score-card">
             <div class="score-card-tag">나</div>
+            <div id="res-my-avatar" class="score-card-avatar"></div>
             <div id="res-my-name" class="score-card-name">플레이어 1</div>
             <div id="res-my-score" class="score-card-num">0</div>
             <div class="score-card-unit">PTS</div>
@@ -285,6 +311,7 @@
 
           <div id="result-card-opp" class="score-card">
             <div class="score-card-tag">상대</div>
+            <div id="res-opp-avatar" class="score-card-avatar"></div>
             <div id="res-opp-name" class="score-card-name">플레이어 2</div>
             <div id="res-opp-score" class="score-card-num">0</div>
             <div class="score-card-unit">PTS</div>
@@ -323,7 +350,8 @@
         <div id="rematch-status" class="rematch-status hidden"></div>
 
         <div class="result-actions">
-          <button id="btn-rematch" class="btn btn-primary" type="button">🔁 다시 하기</button>
+          <button id="btn-rematch" class="btn btn-primary btn-large" type="button">🔁 한 판 더</button>
+          <button id="btn-back-waiting" class="btn btn-gold hidden" type="button">🛋️ 대기실로 돌아가기</button>
           <button id="btn-back-lobby" class="btn btn-secondary" type="button">🏠 로비로 나가기</button>
         </div>
       </div>

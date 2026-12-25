@@ -151,7 +151,257 @@
     rematchStatus: $('rematch-status'),
     btnRematch: $('btn-rematch'),
     btnBackLobby: $('btn-back-lobby'),
+    btnBackWaiting: $('btn-back-waiting'),
+    waitingNicknameInput: $('waiting-nickname-input'),
+    waitingMyAvatar: $('waiting-my-avatar'),
+    waitingOppAvatar: $('waiting-opp-avatar'),
+    hudMyAvatar: $('hud-my-avatar'),
+    hudMyName: $('hud-my-name'),
+    hudOppPill: $('hud-opp-pill'),
+    hudOppAvatar: $('hud-opp-avatar'),
+    hudOppName: $('hud-opp-name'),
+    hudOppScore: $('hud-opp-score'),
+    resMyAvatar: $('res-my-avatar'),
+    resOppAvatar: $('res-opp-avatar'),
   };
+
+  // ==================== PROFILE: NICKNAME & CHARACTER ====================
+  const CHARACTERS = {
+    spongebob: {
+      name: '스폰지밥',
+      svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <rect x="9" y="5" width="46" height="42" rx="7" fill="#f7e04a" stroke="#8a6d00" stroke-width="2.5"/>
+        <circle cx="18" cy="13" r="3" fill="#d9b92c"/><circle cx="45" cy="11" r="2.4" fill="#d9b92c"/>
+        <circle cx="48" cy="24" r="2.6" fill="#d9b92c"/><circle cx="15" cy="30" r="2.4" fill="#d9b92c"/>
+        <circle cx="25" cy="21" r="7" fill="#fff" stroke="#333" stroke-width="1.4"/>
+        <circle cx="39" cy="21" r="7" fill="#fff" stroke="#333" stroke-width="1.4"/>
+        <circle cx="26" cy="22" r="3.2" fill="#3d8bfd"/><circle cx="38" cy="22" r="3.2" fill="#3d8bfd"/>
+        <circle cx="26.8" cy="21.2" r="1.3" fill="#111"/><circle cx="38.8" cy="21.2" r="1.3" fill="#111"/>
+        <path d="M32 25 q-3 6 1 7 q3 -1 0 -6z" fill="#f2cf2e" stroke="#8a6d00" stroke-width="1"/>
+        <path d="M20 34 q12 11 24 0" fill="none" stroke="#5a3b00" stroke-width="2.2" stroke-linecap="round"/>
+        <rect x="28" y="36.5" width="3.6" height="5" fill="#fff" stroke="#999" stroke-width="0.6"/>
+        <rect x="32.4" y="36.5" width="3.6" height="5" fill="#fff" stroke="#999" stroke-width="0.6"/>
+        <rect x="9" y="47" width="46" height="5" fill="#fff" stroke="#8a6d00" stroke-width="1.5"/>
+        <rect x="9" y="52" width="46" height="8" rx="2" fill="#8b5a2b"/>
+        <path d="M29 52 l3 4 l3 -4z" fill="#d32f2f"/>
+      </svg>`,
+    },
+    squidward: {
+      name: '징징이',
+      svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <path d="M20 60 q-2 -10 4 -14 h16 q6 4 4 14z" fill="#b5794a" stroke="#5d3a1e" stroke-width="2"/>
+        <path d="M17 30 q-3 -24 15 -25 q18 1 15 25 q-1 14 -15 15 q-14 -1 -15 -15z" fill="#7fc4b8" stroke="#2f6b62" stroke-width="2.5"/>
+        <ellipse cx="25" cy="22" rx="6" ry="7.5" fill="#f4d35e" stroke="#333" stroke-width="1.3"/>
+        <ellipse cx="39" cy="22" rx="6" ry="7.5" fill="#f4d35e" stroke="#333" stroke-width="1.3"/>
+        <path d="M19 19 h12 M33 19 h12" stroke="#2f6b62" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="25" cy="24" r="2.3" fill="#8b2e2e"/><circle cx="39" cy="24" r="2.3" fill="#8b2e2e"/>
+        <path d="M29 27 q3 4 6 0 q2 12 -3 15 q-5 -3 -3 -15z" fill="#6fb3a7" stroke="#2f6b62" stroke-width="1.6"/>
+        <path d="M26 45 q6 3 12 0" fill="none" stroke="#2f6b62" stroke-width="2" stroke-linecap="round"/>
+      </svg>`,
+    },
+    patrick: {
+      name: '뚱이',
+      svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <path d="M32 3 L39 20 L58 22 L44 34 L48 53 L32 43 L16 53 L20 34 L6 22 L25 20 Z" fill="#f48fb1" stroke="#ad4f74" stroke-width="2.5" stroke-linejoin="round"/>
+        <ellipse cx="27" cy="22" rx="4.5" ry="6" fill="#fff" stroke="#333" stroke-width="1.2"/>
+        <ellipse cx="37" cy="22" rx="4.5" ry="6" fill="#fff" stroke="#333" stroke-width="1.2"/>
+        <circle cx="27" cy="23" r="2" fill="#111"/><circle cx="37" cy="23" r="2" fill="#111"/>
+        <path d="M26 32 q6 6 12 0" fill="none" stroke="#7a2d4c" stroke-width="2" stroke-linecap="round"/>
+        <path d="M14 50 h36 l-2 10 h-32z" fill="#8bc34a" stroke="#4b6b22" stroke-width="1.6"/>
+        <path d="M18 54 l4 -3 l3 3 l4 -3 l3 3 l4 -3 l3 3 l4 -3" fill="none" stroke="#c5e1a5" stroke-width="1.6"/>
+      </svg>`,
+    },
+    krabs: {
+      name: '집게사장',
+      svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <path d="M24 16 V8 M40 16 V8" stroke="#b71c1c" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="24" cy="8" r="5" fill="#fff" stroke="#333" stroke-width="1.3"/>
+        <circle cx="40" cy="8" r="5" fill="#fff" stroke="#333" stroke-width="1.3"/>
+        <circle cx="24" cy="8.5" r="2.2" fill="#111"/><circle cx="40" cy="8.5" r="2.2" fill="#111"/>
+        <path d="M8 30 q-6 -8 0 -14 q3 6 6 4 q-2 8 -6 10z" fill="#e53935" stroke="#8e1414" stroke-width="1.6"/>
+        <path d="M56 30 q6 -8 0 -14 q-3 6 -6 4 q2 8 6 10z" fill="#e53935" stroke="#8e1414" stroke-width="1.6"/>
+        <ellipse cx="32" cy="34" rx="21" ry="17" fill="#e53935" stroke="#8e1414" stroke-width="2.5"/>
+        <path d="M27 36 q5 4 10 0 q1 8 -5 9 q-6 -1 -5 -9z" fill="#ef5350" stroke="#8e1414" stroke-width="1.4"/>
+        <path d="M22 46 q10 6 20 0" fill="none" stroke="#5d0c0c" stroke-width="2" stroke-linecap="round"/>
+        <path d="M18 52 h28 v8 h-28z" fill="#64b5f6" stroke="#1e4f80" stroke-width="1.5"/>
+      </svg>`,
+    },
+    plankton: {
+      name: '플랑크톤',
+      svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <path d="M28 14 Q22 4 18 3 M36 14 Q42 4 46 3" fill="none" stroke="#1b5e20" stroke-width="2.2" stroke-linecap="round"/>
+        <ellipse cx="32" cy="36" rx="15" ry="24" fill="#66bb6a" stroke="#1b5e20" stroke-width="2.5"/>
+        <circle cx="32" cy="30" r="10" fill="#fff59d" stroke="#333" stroke-width="1.5"/>
+        <circle cx="32" cy="30" r="5" fill="#d32f2f"/><circle cx="32" cy="30" r="2.3" fill="#111"/>
+        <path d="M25 47 q7 5 14 0" fill="none" stroke="#1b5e20" stroke-width="2" stroke-linecap="round"/>
+        <path d="M17 40 L8 36 M17 46 L8 48 M47 40 L56 36 M47 46 L56 48" stroke="#1b5e20" stroke-width="2" stroke-linecap="round"/>
+      </svg>`,
+    },
+    sandy: {
+      name: '다람이',
+      svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="32" cy="34" r="27" fill="rgba(225,245,254,0.55)" stroke="#b0bec5" stroke-width="2.5"/>
+        <path d="M20 20 q-4 -12 4 -12 q4 4 3 10 M44 20 q4 -12 -4 -12 q-4 4 -3 10" fill="#a1683c" stroke="#5d3a1e" stroke-width="1.6"/>
+        <ellipse cx="32" cy="36" rx="17" ry="18" fill="#b5794a" stroke="#5d3a1e" stroke-width="2"/>
+        <ellipse cx="32" cy="43" rx="10" ry="7" fill="#f1d3a8"/>
+        <circle cx="26" cy="32" r="4.5" fill="#fff" stroke="#333" stroke-width="1.2"/>
+        <circle cx="38" cy="32" r="4.5" fill="#fff" stroke="#333" stroke-width="1.2"/>
+        <circle cx="26" cy="32.5" r="2" fill="#111"/><circle cx="38" cy="32.5" r="2" fill="#111"/>
+        <ellipse cx="32" cy="40" rx="3" ry="2.2" fill="#4e2a14"/>
+        <path d="M28 45 q4 3 8 0" fill="none" stroke="#4e2a14" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="50" cy="14" r="4" fill="#f48fb1"/><circle cx="56" cy="19" r="4" fill="#f48fb1"/>
+        <circle cx="52" cy="24" r="4" fill="#f48fb1"/><circle cx="45" cy="22" r="4" fill="#f48fb1"/>
+        <circle cx="45" cy="15" r="4" fill="#f48fb1"/><circle cx="50" cy="19" r="3" fill="#fff176"/>
+      </svg>`,
+    },
+  };
+  const CHARACTER_IDS = Object.keys(CHARACTERS);
+  const PROFILE_STORE_KEY = 'xmasHoopProfile';
+
+  function isValidCharacter(id) {
+    return typeof id === 'string' && Object.prototype.hasOwnProperty.call(CHARACTERS, id);
+  }
+
+  function sanitizeNickname(raw, fallback) {
+    const clean = String(raw || '').replace(/[<>]/g, '').trim().slice(0, 10);
+    return clean || fallback || '';
+  }
+
+  function avatarHtml(id) {
+    if (!isValidCharacter(id)) return '';
+    return `<span class="char-face" title="${CHARACTERS[id].name}">${CHARACTERS[id].svg}</span>`;
+  }
+
+  function loadSavedProfile() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(PROFILE_STORE_KEY) || 'null');
+      if (saved && typeof saved === 'object') {
+        if (typeof saved.nickname === 'string') dom.nicknameInput.value = saved.nickname.slice(0, 10);
+        if (isValidCharacter(saved.character)) appState.myCharacter = saved.character;
+      }
+    } catch (_) {}
+  }
+
+  function saveProfile() {
+    try {
+      localStorage.setItem(PROFILE_STORE_KEY, JSON.stringify({
+        nickname: dom.nicknameInput.value.trim().slice(0, 10),
+        character: appState.myCharacter,
+      }));
+    } catch (_) {}
+  }
+
+  function buildPickers() {
+    ['lobby-char-picker', 'waiting-char-picker'].forEach((id) => {
+      const wrap = $(id);
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      CHARACTER_IDS.forEach((cid) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'char-option';
+        btn.dataset.char = cid;
+        btn.setAttribute('role', 'radio');
+        btn.innerHTML = `${avatarHtml(cid)}<span>${CHARACTERS[cid].name}</span>`;
+        btn.addEventListener('click', () => {
+          SoundEngine.unlock();
+          setMyCharacter(cid);
+        });
+        wrap.appendChild(btn);
+      });
+    });
+  }
+
+  function setMyCharacter(cid) {
+    if (!isValidCharacter(cid)) return;
+    appState.myCharacter = cid;
+    saveProfile();
+    renderProfiles();
+    sendProfile();
+  }
+
+  function setMyNickname(raw, sourceEl) {
+    const value = String(raw || '').slice(0, 10);
+    if (sourceEl !== dom.nicknameInput) dom.nicknameInput.value = value;
+    if (dom.waitingNicknameInput && sourceEl !== dom.waitingNicknameInput) dom.waitingNicknameInput.value = value;
+    const fallback = appState.role === 'guest' ? '플레이어 2' : '플레이어 1';
+    appState.myNickname = sanitizeNickname(value, fallback);
+    saveProfile();
+    renderProfiles();
+    sendProfile();
+  }
+
+  function sendProfile() {
+    if (appState.mode !== 'multi') return;
+    sendPeerMessage({ type: 'PROFILE', nickname: appState.myNickname, character: appState.myCharacter });
+  }
+
+  function applyOpponentProfile(msg) {
+    const nick = sanitizeNickname(msg.nickname, '');
+    if (nick) appState.oppNickname = nick;
+    if (isValidCharacter(msg.character)) appState.oppCharacter = msg.character;
+    renderProfiles();
+  }
+
+  // Refresh every place where names/avatars appear
+  function renderProfiles() {
+    const myChar = appState.myCharacter;
+    const oppChar = appState.mode === 'ai' ? null : appState.oppCharacter;
+    const oppName = appState.mode === 'ai' ? game.ai.nickname : appState.oppNickname;
+
+    document.querySelectorAll('.char-option').forEach((btn) => {
+      const sel = btn.dataset.char === myChar;
+      btn.classList.toggle('selected', sel);
+      btn.setAttribute('aria-checked', sel ? 'true' : 'false');
+    });
+
+    if (dom.waitingMyAvatar) dom.waitingMyAvatar.innerHTML = avatarHtml(myChar);
+    if (dom.waitingOppAvatar) dom.waitingOppAvatar.innerHTML = appState.peerConnected ? avatarHtml(appState.oppCharacter) : '';
+    dom.waitingMyName.textContent = appState.myNickname;
+    if (appState.peerConnected) dom.waitingOppName.textContent = appState.oppNickname;
+
+    if (dom.hudMyAvatar) dom.hudMyAvatar.innerHTML = avatarHtml(myChar);
+    if (dom.hudMyName) dom.hudMyName.textContent = appState.myNickname;
+    if (dom.hudOppAvatar) dom.hudOppAvatar.innerHTML = avatarHtml(oppChar);
+    if (dom.hudOppName) dom.hudOppName.textContent = appState.mode === 'ai' ? 'AI' : (oppName || '상대');
+
+    if (dom.resMyAvatar) dom.resMyAvatar.innerHTML = avatarHtml(myChar);
+    if (dom.resOppAvatar) dom.resOppAvatar.innerHTML = avatarHtml(oppChar);
+
+    if (screens.result.classList.contains('active')) {
+      dom.resMyName.textContent = appState.myNickname;
+      dom.thMyName.textContent = appState.myNickname;
+      if (appState.mode === 'multi' && appState.oppFinishData) {
+        dom.resOppName.textContent = appState.oppNickname;
+        dom.thOppName.textContent = appState.oppNickname;
+      }
+    }
+    updateOppScoreHud();
+  }
+
+  function updateOppScoreHud() {
+    if (!dom.hudOppScore) return;
+    let val;
+    if (appState.mode === 'ai') {
+      val = String(game.ai.score);
+    } else {
+      val = appState.oppLiveScoreKnown ? String(appState.oppLiveScore) : '0';
+    }
+    if (dom.hudOppScore.textContent !== val) {
+      dom.hudOppScore.textContent = val;
+      if (dom.hudOppPill) {
+        dom.hudOppPill.classList.remove('score-bump');
+        void dom.hudOppPill.offsetWidth;
+        dom.hudOppPill.classList.add('score-bump');
+      }
+    }
+  }
+
+  function sendScoreUpdate() {
+    if (appState.mode !== 'multi' || game.ended) return;
+    sendPeerMessage({ type: 'SCORE', score: game.score, matchId: appState.currentMatchId });
+  }
+
 
   // ==================== UTILITIES ====================
   function clamp(v, min, max) {
@@ -1183,6 +1433,15 @@
     roomCode: '',
     myNickname: '플레이어 1',
     oppNickname: '플레이어 2',
+    myCharacter: 'spongebob',
+    oppCharacter: null,
+    oppLiveScore: 0,
+    oppLiveScoreKnown: false,
+    currentMatchId: null,
+    lastStartedMatchId: null,
+    pendingStart: null,
+    startSeq: 0,
+    returnToWaiting: false,
     peer: null,
     conn: null,
     peerConnected: false,
@@ -1421,6 +1680,7 @@
     dom.hudTimer.textContent = `${Math.max(0, game.timeLeft).toFixed(1)}s`;
     dom.hudTimerBox.classList.toggle('urgent', game.timeLeft <= 10.0 && game.timeLeft > 0);
     dom.hudScore.textContent = String(game.score);
+    updateOppScoreHud();
     dom.hudComboBadge.textContent = `${game.streak}연속`;
 
     const slots = dom.attackGauge.querySelectorAll('.gauge-slot');
@@ -1643,6 +1903,8 @@
     game.feverActive = false;
 
     game.score = 0;
+    appState.oppLiveScore = 0;
+    appState.oppLiveScoreKnown = false;
     game.streak = 0;
     game.maxCombo = 0;
     game.attackGauge = 0;
@@ -1934,6 +2196,7 @@
     }
 
     updateHud();
+    sendScoreUpdate();
   }
 
   function handleBallMissed(ball) {
@@ -2696,6 +2959,7 @@
 
   // ==================== COUNTDOWN & MATCH LIFECYCLE ====================
   function beginCountdownAndStart(startAtTimestamp) {
+    appState.returnToWaiting = false;
     appState.myFinishData = null;
     appState.oppFinishData = null;
     appState.myRematch = false;
@@ -2708,7 +2972,7 @@
 
     // Sync with host startAt, clamped sensibly against huge device clock skew
     const rawDelta = startAtTimestamp - Date.now();
-    const waitMs = clamp(rawDelta, 1200, 4200);
+    const waitMs = clamp(rawDelta, 1200, 6500);
     const localEnd = performance.now() + waitMs;
 
     dom.countdownOverlay.classList.remove('hidden');
@@ -2724,6 +2988,7 @@
       }
       dom.countdownOverlay.classList.add('hidden');
       activateMatchClock(MATCH_DURATION);
+      sendScoreUpdate();
     };
 
     // Fallback timeout ensures countdown always starts match on time even if rAF throttles
@@ -2862,9 +3127,9 @@
       return `${m}/${a} (${pct}%)`;
     };
 
-    dom.resMyName.textContent = me.nickname;
+    dom.resMyName.textContent = appState.myNickname;
     dom.resMyScore.textContent = String(me.score);
-    dom.thMyName.textContent = me.nickname;
+    dom.thMyName.textContent = appState.myNickname;
     dom.statMyCombo.textContent = `${me.maxCombo}연속`;
     dom.statMyMade.textContent = fmtRate(me.made, me.attempts);
     dom.statMyAttacks.textContent = `${me.attacksSent}회`;
@@ -2873,16 +3138,23 @@
     dom.resultCardOpp.classList.remove('winner');
     dom.rematchStatus.classList.add('hidden');
     dom.btnRematch.disabled = false;
-    dom.btnRematch.textContent = isAi ? '🔁 컴퓨터와 다시 하기' : '🔁 다시 하기';
+    dom.btnRematch.textContent = isAi ? '🔁 컴퓨터와 다시 하기' : '🔁 한 판 더';
+    if (dom.btnBackWaiting) {
+      const canWait = !isAi && appState.peerConnected && !!appState.conn && appState.conn.open;
+      dom.btnBackWaiting.classList.toggle('hidden', isAi);
+      dom.btnBackWaiting.disabled = !canWait;
+    }
+    if (!isAi && (!appState.conn || !appState.conn.open)) dom.btnRematch.disabled = true;
 
     dom.resultScoresGrid.classList.remove('solo');
     dom.resultCardOpp.classList.remove('hidden');
     dom.resultVsBadge.classList.remove('hidden');
 
     if (opp) {
-      dom.resOppName.textContent = opp.nickname;
+      const oppDisplayName = isAi ? opp.nickname : appState.oppNickname;
+      dom.resOppName.textContent = oppDisplayName;
       dom.resOppScore.textContent = String(opp.score);
-      dom.thOppName.textContent = opp.nickname;
+      dom.thOppName.textContent = oppDisplayName;
       dom.statOppCombo.textContent = `${opp.maxCombo}연속`;
       dom.statOppMade.textContent = fmtRate(opp.made, opp.attempts);
       dom.statOppAttacks.textContent = `${opp.attacksSent}회`;
@@ -2897,7 +3169,7 @@
       } else if (me.score < opp.score) {
         dom.resultCrown.textContent = '🎄';
         dom.resultHeadline.textContent = '아쉬운 패배!';
-        dom.resultSubline.textContent = `${opp.nickname}의 승리! 다시 한 판 도전!`;
+        dom.resultSubline.textContent = `${oppDisplayName}의 승리! 다시 한 판 도전!`;
         dom.resultCardOpp.classList.add('winner');
       } else {
         dom.resultCrown.textContent = '🤝';
@@ -2919,11 +3191,39 @@
     }
 
     showScreen('result');
+    renderProfiles();
+    if (!isAi && appState.oppRematch && !appState.myRematch) {
+      dom.rematchStatus.textContent = '상대방이 한 판 더 하고 싶어 해요! [🔁 한 판 더]를 눌러 주세요.';
+      dom.rematchStatus.classList.remove('hidden');
+    }
   }
 
   // ==================== PEERJS P2P MULTIPLAYER ====================
+  const PEER_OPTIONS = {
+    debug: 1,
+    config: {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun2.l.google.com:19302' },
+      ],
+    },
+  };
+  const START_RESEND_MS = 500;
+  const START_ACK_TIMEOUT_MS = 5000;
+  const START_LEAD_MS = 4500; // host clock -> shared startAt (leaves room for resends)
+
+  function clearPendingStart() {
+    if (appState.pendingStart) {
+      clearInterval(appState.pendingStart.retryTimer);
+      clearTimeout(appState.pendingStart.timeoutTimer);
+      appState.pendingStart = null;
+    }
+  }
+
   function cleanupPeer() {
     clearTimeout(appState.finishWaitTimer);
+    clearPendingStart();
     if (appState.conn) {
       try { appState.conn.close(); } catch (_) {}
       appState.conn = null;
@@ -2937,6 +3237,8 @@
     appState.oppReady = false;
     appState.myRematch = false;
     appState.oppRematch = false;
+    appState.returnToWaiting = false;
+    appState.oppCharacter = null;
     appState.roomCode = '';
   }
 
@@ -2944,10 +3246,12 @@
     if (appState.conn && appState.conn.open) {
       try {
         appState.conn.send(payload);
+        return true;
       } catch (err) {
         console.warn('Peer send error:', err);
       }
     }
+    return false;
   }
 
   function buildInviteUrl(roomCode) {
@@ -3026,11 +3330,14 @@
       dom.waitingOppStatus.textContent = appState.oppReady ? '준비 완료!' : '입장 완료';
       dom.waitingOppStatus.className = `slot-badge ${appState.oppReady ? 'ready' : 'waiting'}`;
       dom.connectionStatusText.textContent = '상대방과 연결되었습니다!';
-      dom.btnReady.disabled = false;
-      dom.btnReady.textContent = appState.myReady ? '준비 취소' : '준비 완료';
-      dom.waitingHint.textContent = appState.myReady
-        ? '상대방이 준비를 누르면 바로 카운트다운이 시작됩니다!'
-        : '양쪽 모두 준비 완료를 누르면 경기가 시작됩니다.';
+      const starting = !!appState.pendingStart;
+      dom.btnReady.disabled = starting;
+      dom.btnReady.textContent = starting ? '⏳ 시작 신호 확인 중...' : (appState.myReady ? '준비 취소' : '준비 완료');
+      dom.waitingHint.textContent = starting
+        ? '상대방에게 시작 신호를 보내고 있어요...'
+        : (appState.myReady
+          ? '상대방이 준비를 누르면 바로 카운트다운이 시작됩니다!'
+          : '양쪽 모두 준비 완료를 누르면 경기가 시작됩니다.');
     } else {
       dom.slotOpp.classList.add('empty');
       dom.slotOpp.classList.remove('ready');
@@ -3041,39 +3348,51 @@
       dom.btnReady.textContent = '준비 완료';
       dom.waitingHint.textContent = '두 명 모두 입장하면 준비 버튼이 활성화됩니다.';
     }
+    renderProfiles();
   }
 
   function bindConnection(conn) {
     appState.conn = conn;
 
     conn.on('open', () => {
+      if (appState.conn !== conn) return;
       appState.peerConnected = true;
-      sendPeerMessage({ type: 'JOIN', nickname: appState.myNickname });
+      sendPeerMessage({ type: 'JOIN', nickname: appState.myNickname, character: appState.myCharacter });
       updateWaitingUI();
       showToast('상대방과 연결되었습니다!');
     });
 
     conn.on('data', (msg) => {
+      if (appState.conn !== conn) return;
       if (!msg || typeof msg !== 'object') return;
       handlePeerMessage(msg);
     });
 
     conn.on('close', () => {
+      if (appState.conn !== conn) return;
       handlePeerDisconnected('상대방이 방을 나갔거나 연결이 끊겼습니다.');
     });
 
     conn.on('error', (err) => {
+      if (appState.conn !== conn) return;
       console.warn('Connection error:', err);
       handlePeerDisconnected('네트워크 오류로 연결이 끊겼습니다.');
     });
   }
 
+  function isOnResultScreen() {
+    return screens.result.classList.contains('active');
+  }
+
   function handlePeerMessage(msg) {
     switch (msg.type) {
       case 'JOIN':
-        appState.peerConnected = true;
-        appState.oppNickname = (msg.nickname || '상대방').trim().slice(0, 10) || '상대방';
+      case 'PROFILE':
+        if (msg.type === 'JOIN') appState.peerConnected = true;
+        applyOpponentProfile(msg);
         updateWaitingUI();
+        // Reply with our own profile so both sides converge (once per JOIN)
+        if (msg.type === 'JOIN') sendProfile();
         break;
 
       case 'READY':
@@ -3082,9 +3401,40 @@
         checkBothReadyAndStart();
         break;
 
-      case 'START':
+      case 'START': {
+        if (appState.role !== 'guest') break;
+        const matchId = msg.matchId || null;
+        // Always acknowledge so the host stops resending
+        sendPeerMessage({ type: 'START_ACK', matchId });
+        if (matchId && matchId === appState.lastStartedMatchId) break; // duplicate resend
+        if (screens.game.classList.contains('active') && !game.ended && appState.currentMatchId === matchId) break;
+        appState.lastStartedMatchId = matchId;
+        appState.currentMatchId = matchId;
         beginCountdownAndStart(msg.startAt || Date.now() + 3000);
         break;
+      }
+
+      case 'START_ACK': {
+        const p = appState.pendingStart;
+        if (appState.role !== 'host' || !p) break;
+        if (msg.matchId && p.matchId && msg.matchId !== p.matchId) break;
+        const { startAt, matchId } = p;
+        clearPendingStart();
+        appState.currentMatchId = matchId;
+        appState.lastStartedMatchId = matchId;
+        beginCountdownAndStart(startAt);
+        break;
+      }
+
+      case 'SCORE': {
+        if (msg.matchId && appState.currentMatchId && msg.matchId !== appState.currentMatchId) break;
+        const sc = Number(msg.score);
+        if (!Number.isFinite(sc)) break;
+        appState.oppLiveScore = Math.max(0, Math.round(sc));
+        appState.oppLiveScoreKnown = true;
+        updateOppScoreHud();
+        break;
+      }
 
       case 'ATTACK':
         if (game.running && !game.ended && GIMMICK_INFO[msg.gimmick]) {
@@ -3101,9 +3451,15 @@
           attempts: Number(msg.attempts) || 0,
           attacksSent: Number(msg.attacksSent) || 0,
         };
+        // Keep live score consistent with the final score
+        appState.oppLiveScore = appState.oppFinishData.score;
+        appState.oppLiveScoreKnown = true;
         if (game.ended && appState.myFinishData) {
           clearTimeout(appState.finishWaitTimer);
           dom.finishWaitOverlay.classList.add('hidden');
+          showResultScreen();
+        } else if (isOnResultScreen()) {
+          // Late FINISH after our 3s wait expired: refresh the result
           showResultScreen();
         }
         break;
@@ -3112,28 +3468,132 @@
         appState.oppRematch = true;
         if (appState.myRematch) {
           triggerRematchIfHost();
-        } else {
-          dom.rematchStatus.textContent = '상대방이 다시 하기를 원합니다! 버튼을 눌러 수락하세요.';
+        } else if (isOnResultScreen()) {
+          dom.rematchStatus.textContent = '상대방이 한 판 더 하고 싶어 해요! [🔁 한 판 더]를 눌러 주세요.';
           dom.rematchStatus.classList.remove('hidden');
         }
+        break;
+
+      case 'START_FAILED':
+        // Host gave up waiting for our START_ACK: reset so both can ready up again
+        clearPendingStart();
+        appState.myReady = false;
+        appState.oppReady = false;
+        appState.myRematch = false;
+        appState.oppRematch = false;
+        if (screens.waiting.classList.contains('active')) {
+          updateWaitingUI();
+        } else if (isOnResultScreen()) {
+          dom.btnRematch.disabled = !(appState.conn && appState.conn.open);
+          dom.btnRematch.textContent = '🔁 한 판 더';
+          dom.rematchStatus.textContent = '시작 신호가 제대로 전달되지 않았어요. 두 분 모두 다시 [🔁 한 판 더]를 눌러 주세요.';
+          dom.rematchStatus.classList.remove('hidden');
+        }
+        showToast('시작 신호가 제대로 전달되지 않았어요. 연결을 확인하고 다시 준비해 주세요.', true, 5000);
+        break;
+
+      case 'BACK_TO_WAITING':
+        if (appState.mode !== 'multi') break;
+        if (screens.game.classList.contains('active') && !game.ended) break;
+        goToWaitingRoom(false);
+        showToast('상대방이 대기실로 돌아갔어요.');
         break;
     }
   }
 
+  // ---------- Robust synchronized start (host waits for guest START_ACK) ----------
+  function hostBeginStartHandshake(kind) {
+    if (appState.role !== 'host') return;
+    if (appState.pendingStart) return;
+    if (!appState.conn || !appState.conn.open) {
+      showToast('상대방과 연결이 끊겨 시작할 수 없습니다.', true);
+      return;
+    }
+    appState.startSeq += 1;
+    const matchId = `${appState.roomCode}-${Date.now()}-${appState.startSeq}`;
+    const startAt = Date.now() + START_LEAD_MS;
+    const payload = { type: 'START', startAt, matchId, kind };
+
+    const pending = { matchId, startAt, kind, retryTimer: null, timeoutTimer: null };
+    appState.pendingStart = pending;
+    sendPeerMessage(payload);
+
+    pending.retryTimer = setInterval(() => {
+      if (appState.pendingStart !== pending) return;
+      sendPeerMessage(payload);
+    }, START_RESEND_MS);
+
+    pending.timeoutTimer = setTimeout(() => {
+      if (appState.pendingStart !== pending) return;
+      clearPendingStart();
+      // Do NOT start alone: reset ready states and ask to reconnect
+      sendPeerMessage({ type: 'START_FAILED', matchId });
+      appState.myReady = false;
+      appState.oppReady = false;
+      appState.myRematch = false;
+      appState.oppRematch = false;
+      showToast('시작 신호가 상대방에게 전달되지 않았어요. 연결이 불안정하니 두 분 모두 새로고침 후 다시 접속해 주세요. (한 명은 Wi-Fi, 다른 한 명은 LTE로 바꿔 보세요)', true, 6000);
+      if (kind === 'rematch') {
+        dom.btnRematch.disabled = false;
+        dom.btnRematch.textContent = '🔁 한 판 더';
+        dom.rematchStatus.textContent = '시작 신호가 전달되지 않았어요. 다시 [🔁 한 판 더]를 눌러 보세요.';
+        dom.rematchStatus.classList.remove('hidden');
+      } else {
+        sendPeerMessage({ type: 'READY', ready: false });
+        updateWaitingUI();
+      }
+    }, START_ACK_TIMEOUT_MS);
+
+    if (kind === 'rematch') {
+      dom.rematchStatus.textContent = '상대방 시작 확인 중...';
+      dom.rematchStatus.classList.remove('hidden');
+    } else {
+      updateWaitingUI();
+    }
+  }
+
   function checkBothReadyAndStart() {
-    if (appState.role === 'host' && appState.peerConnected && appState.myReady && appState.oppReady) {
-      const startAt = Date.now() + 3200;
-      sendPeerMessage({ type: 'START', startAt });
-      beginCountdownAndStart(startAt);
+    if (appState.role === 'host' && appState.peerConnected && appState.myReady && appState.oppReady
+        && screens.waiting.classList.contains('active')) {
+      hostBeginStartHandshake('ready');
     }
   }
 
   function triggerRematchIfHost() {
     if (appState.role === 'host' && appState.myRematch && appState.oppRematch) {
-      const startAt = Date.now() + 3200;
-      sendPeerMessage({ type: 'START', startAt });
-      beginCountdownAndStart(startAt);
+      hostBeginStartHandshake('rematch');
     }
+  }
+
+  function updateRematchUI() {
+    if (appState.mode !== 'multi') return;
+    if (appState.myRematch) {
+      dom.btnRematch.disabled = true;
+      dom.btnRematch.textContent = appState.pendingStart ? '⏳ 시작 확인 중...' : '⏳ 상대방 기다리는 중...';
+      if (!appState.oppRematch) {
+        dom.rematchStatus.textContent = '상대방도 [🔁 한 판 더]를 누르면 바로 시작돼요!';
+        dom.rematchStatus.classList.remove('hidden');
+      }
+    }
+  }
+
+  function goToWaitingRoom(notify) {
+    stopGameLoop();
+    clearPendingStart();
+    clearTimeout(appState.finishWaitTimer);
+    appState.myReady = false;
+    appState.oppReady = false;
+    appState.myRematch = false;
+    appState.oppRematch = false;
+    appState.myFinishData = null;
+    appState.oppFinishData = null;
+    appState.returnToWaiting = false;
+    game.ended = true;
+    game.running = false;
+    if (notify) sendPeerMessage({ type: 'BACK_TO_WAITING' });
+    showScreen('waiting');
+    updateWaitingUI();
+    if (dom.waitingNicknameInput) dom.waitingNicknameInput.value = dom.nicknameInput.value;
   }
 
   function handlePeerDisconnected(reason) {
@@ -3141,6 +3601,7 @@
     appState.peerConnected = false;
     appState.oppReady = false;
     appState.conn = null;
+    clearPendingStart();
 
     if (screens.waiting.classList.contains('active')) {
       showToast(reason, true);
@@ -3155,12 +3616,20 @@
       dom.disconnectReason.textContent = reason;
       dom.disconnectOverlay.classList.remove('hidden');
       showToast('상대방 연결이 끊겼습니다.', true);
-    } else if (screens.result.classList.contains('active')) {
+    } else if (isOnResultScreen()) {
       showToast('상대방이 나갔습니다.', true);
       dom.btnRematch.disabled = true;
+      if (dom.btnBackWaiting) dom.btnBackWaiting.disabled = true;
       dom.rematchStatus.textContent = '상대방과 연결이 종료되어 재경기를 시작할 수 없습니다.';
       dom.rematchStatus.classList.remove('hidden');
     }
+  }
+
+  function readLobbyNickname(fallback) {
+    const nick = sanitizeNickname(dom.nicknameInput.value, fallback);
+    appState.myNickname = nick;
+    saveProfile();
+    return nick;
   }
 
   function createRoom(retryCount = 0) {
@@ -3171,23 +3640,26 @@
     cleanupPeer();
     appState.mode = 'multi';
     appState.role = 'host';
-    appState.myNickname = dom.nicknameInput.value.trim() || '플레이어 1';
+    readLobbyNickname('플레이어 1');
     appState.oppNickname = '플레이어 2';
     appState.roomCode = generateRoomCode();
 
     showScreen('waiting');
     dom.connectionStatusText.textContent = '방 생성 중...';
+    if (dom.waitingNicknameInput) dom.waitingNicknameInput.value = dom.nicknameInput.value;
     updateWaitingUI();
 
     const peerId = `${PEER_PREFIX}${appState.roomCode}`;
-    const peer = new Peer(peerId, { debug: 1 });
+    const peer = new Peer(peerId, PEER_OPTIONS);
     appState.peer = peer;
 
     peer.on('open', () => {
+      if (appState.peer !== peer) return;
       dom.connectionStatusText.textContent = '방이 열렸습니다! 상대방 접속 대기 중...';
     });
 
     peer.on('connection', (conn) => {
+      if (appState.peer !== peer) { conn.close(); return; }
       if (appState.conn && appState.conn.open) {
         conn.close();
         return;
@@ -3196,6 +3668,7 @@
     });
 
     peer.on('error', (err) => {
+      if (appState.peer !== peer) return;
       console.warn('Host Peer error:', err);
       if (err.type === 'unavailable-id' && retryCount < 4) {
         createRoom(retryCount + 1);
@@ -3208,10 +3681,10 @@
 
   function joinRoom(rawCode) {
     if (typeof Peer === 'undefined') {
-      showToast('PeerJS 라이브러리를 불러오지 못했습니다.', true);
+      showToast('PeerJS 라이브러리를 불러오지 못했습니다. 네트워크를 확인해 주세요.', true);
       return;
     }
-    const code = rawCode.trim().toUpperCase();
+    const code = String(rawCode || '').trim().toUpperCase();
     if (!/^[A-Z0-9]{4}$/.test(code)) {
       showToast('4자리 방 코드를 정확히 입력해 주세요.', true);
       return;
@@ -3220,19 +3693,20 @@
     cleanupPeer();
     appState.mode = 'multi';
     appState.role = 'guest';
-    appState.myNickname = dom.nicknameInput.value.trim() || '플레이어 2';
+    readLobbyNickname('플레이어 2');
     appState.oppNickname = '플레이어 1';
     appState.roomCode = code;
 
     showScreen('waiting');
     dom.connectionStatusText.textContent = `방 [${code}]에 접속 중...`;
+    if (dom.waitingNicknameInput) dom.waitingNicknameInput.value = dom.nicknameInput.value;
     updateWaitingUI();
 
-    const peer = new Peer(undefined, { debug: 1 });
+    const peer = new Peer(undefined, PEER_OPTIONS);
     appState.peer = peer;
 
     let connectTimeout = setTimeout(() => {
-      if (!appState.peerConnected) {
+      if (appState.peer === peer && !appState.peerConnected) {
         showToast('방을 찾을 수 없거나 응답이 없습니다.', true);
         cleanupPeer();
         showScreen('lobby');
@@ -3240,12 +3714,14 @@
     }, 9000);
 
     peer.on('open', () => {
+      if (appState.peer !== peer) return;
       const conn = peer.connect(`${PEER_PREFIX}${code}`, { reliable: true });
       conn.on('open', () => clearTimeout(connectTimeout));
       bindConnection(conn);
     });
 
     peer.on('error', (err) => {
+      if (appState.peer !== peer) return;
       clearTimeout(connectTimeout);
       console.warn('Guest Peer error:', err);
       const msg = err.type === 'peer-unavailable'
@@ -3261,11 +3737,12 @@
     cleanupPeer();
     appState.mode = 'ai';
     appState.role = 'host';
-    appState.myNickname = dom.nicknameInput.value.trim() || '플레이어 1';
+    readLobbyNickname('플레이어 1');
     appState.oppNickname = '컴퓨터 AI 🤖';
     appState.myFinishData = null;
     appState.oppFinishData = null;
     resetGameState();
+    renderProfiles();
     showScreen('game');
     startGameLoop();
     activateMatchClock(MATCH_DURATION);
@@ -3274,6 +3751,16 @@
 
   // ==================== UI EVENT LISTENERS ====================
   function bindEvents() {
+    // Profile: nickname inputs (lobby + waiting room)
+    dom.nicknameInput.addEventListener('input', () => {
+      setMyNickname(dom.nicknameInput.value, dom.nicknameInput);
+    });
+    if (dom.waitingNicknameInput) {
+      dom.waitingNicknameInput.addEventListener('input', () => {
+        setMyNickname(dom.waitingNicknameInput.value, dom.waitingNicknameInput);
+      });
+    }
+
     // Lobby
     dom.btnCreateRoom.addEventListener('click', () => {
       SoundEngine.unlock();
@@ -3407,18 +3894,32 @@
         showToast('상대방과 연결이 끊겨 재경기할 수 없습니다.', true);
         return;
       }
+      if (appState.myRematch) return;
       appState.myRematch = true;
-      dom.btnRematch.disabled = true;
-      dom.btnRematch.textContent = '⏳ 상대 수락 대기 중...';
       sendPeerMessage({ type: 'REMATCH' });
 
       if (appState.oppRematch) {
-        triggerRematchIfHost();
-      } else {
-        dom.rematchStatus.textContent = '상대방이 다시 하기를 누르면 바로 시작됩니다!';
-        dom.rematchStatus.classList.remove('hidden');
+        if (appState.role === 'host') {
+          triggerRematchIfHost();
+        } else {
+          dom.rematchStatus.textContent = '곧 다음 판이 시작됩니다...';
+          dom.rematchStatus.classList.remove('hidden');
+        }
       }
+      updateRematchUI();
     });
+
+    if (dom.btnBackWaiting) {
+      dom.btnBackWaiting.addEventListener('click', () => {
+        SoundEngine.unlock();
+        if (appState.mode !== 'multi') return;
+        if (!appState.conn || !appState.conn.open) {
+          showToast('상대방과 연결이 끊겨 대기실로 돌아갈 수 없습니다. 로비로 나가 주세요.', true);
+          return;
+        }
+        goToWaitingRoom(true);
+      });
+    }
 
     dom.btnBackLobby.addEventListener('click', () => {
       stopGameLoop();
@@ -3450,13 +3951,18 @@
       try {
         window.history.replaceState(null, '', window.location.pathname);
       } catch (_) {}
-      joinRoom(roomParam);
+      // Do not auto-join: let the invited player choose a nickname & character first.
+      showToast(`초대받은 방 [${roomParam}] · 닉네임과 캐릭터를 고른 뒤 [입장]을 눌러 주세요!`, false, 4200);
+      try { dom.nicknameInput.focus({ preventScroll: true }); } catch (_) {}
     }
   }
 
   // ==================== BOOTSTRAP ====================
   function init() {
+    loadSavedProfile();
+    buildPickers();
     bindEvents();
+    renderProfiles();
     resizeBgSnow();
     resizeGameCanvas();
     requestAnimationFrame(tickBgSnow);

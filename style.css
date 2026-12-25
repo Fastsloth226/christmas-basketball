@@ -1166,3 +1166,172 @@ body {
   flex-direction: column;
   gap: 8px;
 }
+
+/* ==================== PROFILE: CHARACTER PICKER & AVATARS ==================== */
+.profile-char-label {
+  margin-top: 12px;
+}
+
+.char-picker {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin-top: 6px;
+}
+
+.char-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 2px 5px;
+  border-radius: 14px;
+  border: 2px solid rgba(144, 202, 249, 0.28);
+  background: rgba(8, 19, 36, 0.55);
+  color: #e3f2fd;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.char-option:active {
+  transform: scale(0.95);
+}
+
+.char-option.selected {
+  border-color: var(--xmas-gold, #ffd54f);
+  background: rgba(255, 213, 79, 0.16);
+  box-shadow: 0 0 14px rgba(255, 213, 79, 0.35);
+  color: #fff8e1;
+}
+
+.char-option .char-face,
+.slot-avatar .char-face,
+.score-card-avatar .char-face {
+  display: block;
+  width: 46px;
+  height: 46px;
+}
+
+.char-face svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.slot-avatar {
+  display: flex;
+  justify-content: center;
+  min-height: 0;
+  margin-bottom: 4px;
+}
+
+.slot-avatar:empty {
+  display: none;
+}
+
+.slot-avatar .char-face {
+  width: 58px;
+  height: 58px;
+}
+
+.profile-edit-card {
+  padding: 12px 14px 14px;
+}
+
+.profile-edit-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: #ffe082;
+  margin-bottom: 8px;
+}
+
+.profile-edit-card .text-input {
+  width: 100%;
+}
+
+/* HUD avatars + live opponent score */
+.hud-top-row .hud-pill {
+  min-width: 0;
+  flex: 1 1 0;
+  padding: 4px 6px;
+}
+
+.hud-top-row .hud-controls {
+  flex: 0 0 auto;
+}
+
+.hud-player-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  max-width: 100%;
+  letter-spacing: 0;
+}
+
+.hud-player-name {
+  max-width: 62px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.66rem;
+}
+
+.hud-avatar {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+.hud-avatar:empty {
+  display: none;
+}
+
+.hud-avatar svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.opp-pill {
+  border-color: rgba(255, 138, 128, 0.55);
+}
+
+.opp-pill .hud-value {
+  color: #ff8a80;
+}
+
+.opp-pill.score-bump .hud-value {
+  animation: oppScoreBump 0.35s ease-out;
+}
+
+@keyframes oppScoreBump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+
+.score-card-avatar {
+  display: flex;
+  justify-content: center;
+  margin: 2px 0 4px;
+}
+
+.score-card-avatar:empty {
+  display: none;
+}
+
+.score-card-avatar .char-face {
+  width: 54px;
+  height: 54px;
+}
+
+#btn-rematch.btn-large {
+  font-size: 1.2rem;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
