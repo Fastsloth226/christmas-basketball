@@ -916,7 +916,7 @@ body {
 
 .drag-hint {
   position: absolute;
-  bottom: 20px;
+  bottom: 104px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 12;
@@ -1368,3 +1368,135 @@ body {
 #screen-game * {
   touch-action: none;
 }
+
+/* ==================== ITEM SLOT ==================== */
+.item-slot {
+  position: absolute;
+  right: 10px;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  width: 78px;
+  min-height: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border-radius: 16px;
+  border: 2px dashed rgba(255, 213, 79, 0.45);
+  background: rgba(8, 19, 36, 0.78);
+  color: #b0bec5;
+  font-family: inherit;
+  pointer-events: auto;
+}
+.item-slot.hidden { display: none; }
+.item-slot .item-icon { font-size: 1.7rem; line-height: 1; filter: grayscale(0.6); }
+.item-slot .item-name { font-size: 0.66rem; font-weight: 900; }
+.item-slot.has-item {
+  border-style: solid;
+  border-color: #ffd54f;
+  color: #fff8e1;
+  box-shadow: 0 0 16px rgba(255, 213, 79, 0.55);
+  animation: itemPulse 0.9s infinite alternate;
+  cursor: pointer;
+}
+.item-slot.has-item .item-icon { filter: none; }
+@keyframes itemPulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+.item-effects {
+  position: absolute;
+  right: 10px;
+  bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  max-width: 150px;
+  text-align: right;
+  font-size: 0.68rem;
+  font-weight: 900;
+  color: #fff59d;
+  background: rgba(8, 19, 36, 0.7);
+  border-radius: 10px;
+  padding: 3px 7px;
+  pointer-events: none;
+}
+.item-effects.hidden { display: none; }
+
+/* ==================== CHARACTER SKILLS ==================== */
+.char-skill {
+  display: block;
+  font-size: 0.58rem;
+  font-weight: 700;
+  color: #ffe082;
+  line-height: 1.2;
+  margin-top: 1px;
+}
+.skill-slot {
+  position: absolute;
+  left: 10px;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  width: 92px;
+  min-height: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 5px 3px;
+  border-radius: 16px;
+  border: 2px solid #80d8ff;
+  background: rgba(8, 19, 36, 0.8);
+  color: #e1f5fe;
+  font-family: inherit;
+  pointer-events: auto;
+  cursor: pointer;
+  box-shadow: 0 0 14px rgba(128, 216, 255, 0.4);
+}
+.skill-slot.hidden { display: none; }
+.skill-slot .skill-icon { font-size: 1.55rem; line-height: 1; }
+.skill-slot .skill-name { font-size: 0.6rem; font-weight: 900; line-height: 1.15; }
+.skill-slot .skill-state { font-size: 0.56rem; font-weight: 800; color: #80d8ff; }
+.skill-slot.used {
+  opacity: 0.55;
+  border-color: rgba(176, 190, 197, 0.5);
+  box-shadow: none;
+  cursor: default;
+}
+.skill-slot.used .skill-state { color: #b0bec5; }
+.skill-banner {
+  position: absolute;
+  top: 200px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 26;
+  max-width: 88%;
+  text-align: center;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #6a1b9a, #ab47bc);
+  border: 2px solid #ffe082;
+  color: #fff;
+  font-weight: 900;
+  font-size: 0.9rem;
+  pointer-events: none;
+  animation: skillBannerPop 1.8s ease-out forwards;
+}
+.skill-banner.hidden { display: none; }
+@keyframes skillBannerPop {
+  0% { opacity: 0; transform: translateX(-50%) scale(0.7); }
+  12% { opacity: 1; transform: translateX(-50%) scale(1.05); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(-50%) scale(1); }
+}
+
+/* Keep in-game toasts above the corner skill/item buttons */
+#screen-game.active ~ #toast-container { bottom: 150px; }
+
+/* Keep in-game toasts above the corner skill/item buttons */
+.toast-container.above-controls { bottom: 150px; }
+.no-attack-gauge .gauge-label > span:first-child,
+.no-attack-gauge .gauge-slots { visibility: hidden; }
+.item-slot.locked { opacity: 0.6; border-style: dashed; animation: none; cursor: default; }
+.item-slot.locked .item-name { font-size: 0.56rem; }

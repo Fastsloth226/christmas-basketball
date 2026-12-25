@@ -7,6 +7,11 @@
   'use strict';
 
   // ==================== CONSTANTS ====================
+  // ===== Feature switches: set to false to turn a disruption system off =====
+  const ENABLE_STREAK_ATTACK = true; // 5연속 골 징징이 방해
+  const ENABLE_ITEMS = true;         // 선물상자 아이템
+  const ENABLE_SKILLS = true;        // 캐릭터 고유 스킬
+
   const PEER_PREFIX = 'xmas-hoop-';
   const MATCH_DURATION = 60.0;
   const FEVER_THRESHOLD = 20.0;
@@ -165,6 +170,15 @@
     rematchStatus: $('rematch-status'),
     btnRematch: $('btn-rematch'),
     btnBackLobby: $('btn-back-lobby'),
+    btnItem: $('btn-item'),
+    itemIcon: $('item-icon'),
+    itemName: $('item-name'),
+    itemEffects: $('item-effects'),
+    btnSkill: $('btn-skill'),
+    skillIcon: $('skill-icon'),
+    skillName: $('skill-name'),
+    skillState: $('skill-state'),
+    skillBanner: $('skill-banner'),
     btnBackWaiting: $('btn-back-waiting'),
     waitingNicknameInput: $('waiting-nickname-input'),
     waitingMyAvatar: $('waiting-my-avatar'),
@@ -316,7 +330,7 @@
         btn.className = 'char-option';
         btn.dataset.char = cid;
         btn.setAttribute('role', 'radio');
-        btn.innerHTML = `${avatarHtml(cid)}<span>${CHARACTERS[cid].name}</span>`;
+        btn.innerHTML = `${avatarHtml(cid)}<span>${CHARACTERS[cid].name}</span>${ENABLE_SKILLS ? `<small class="char-skill">${SKILLS[cid].icon} ${SKILLS[cid].name}</small>` : ''}`;
         btn.addEventListener('click', () => {
           SoundEngine.unlock();
           setMyCharacter(cid);
@@ -445,6 +459,7 @@
     if (name === 'game') {
       resizeGameCanvas();
     }
+    if (dom.toastContainer) dom.toastContainer.classList.toggle('above-controls', name === 'game');
     if (name === 'result') {
       startConfetti();
     } else {
@@ -1488,6 +1503,24 @@
     attacksSent: 0,
     hasShotOnce: false,
 
+    // Items
+    heldItem: null,
+    mirrorArmed: false,
+    bigRimTimer: 0,
+    immuneTimer: 0,
+    itemsUsed: 0,
+    pendingSteal: null,
+    appliedSteals: null,
+    stealSeq: 0,
+
+    // Character skills
+    skillUsed: false,
+    rapidTimer: 0,
+    bonusPointTimer: 0,
+    reverseAimTimer: 0,
+    rockTimer: 0,
+    skillBannerTimer: null,
+
     // Hoop dynamic state
     hoopX: HOOP_BASE_X,
     hoopY: HOOP_BASE_Y,
@@ -1926,6 +1959,22 @@
     game.attempts = 0;
     game.attacksSent = 0;
     game.hasShotOnce = false;
+    clearPendingSteal();
+    game.heldItem = null;
+    game.mirrorArmed = false;
+    game.bigRimTimer = 0;
+    game.immuneTimer = 0;
+    game.itemsUsed = 0;
+    game.appliedSteals = new Set();
+    game.skillUsed = false;
+    game.rapidTimer = 0;
+    game.bonusPointTimer = 0;
+    game.reverseAimTimer = 0;
+    game.rockTimer = 0;
+    clearTimeout(game.skillBannerTimer);
+    if (dom.skillBanner) dom.skillBanner.classList.add('hidden');
+    updateSkillUI();
+    updateItemUI();
 
     game.hoopX = HOOP_BASE_X;
     game.hoopY = HOOP_BASE_Y;
@@ -2035,6 +2084,9 @@
     // Must pull downward (currY > startY) so launch fires upward toward the hoop
     if (pullY < 16) return null;
 
+    // Squidward skill: opponent's left-right aim reversed
+    if (game.reverseAimTimer > 0) pullX = -pullX;
+
     const clamped = Math.min(dist, MAX_DRAG);
     const scale = clamped / dist;
     pullX *= scale;
@@ -2094,7 +2146,7 @@
 
   function launchBall(vx, vy) {
     game.readyBall = false;
-    game.respawnTimer = RESPAWN_DELAY;
+    game.respawnTimer = game.rapidTimer > 0 ? 0.02 : RESPAWN_DELAY;
     game.attempts += 1;
 
     if (!game.hasShotOnce) {
@@ -2118,7 +2170,6 @@
       scored: false,
       blocked: false,
       countedResult: false,
-      underAttack: !!game.activeGimmick,
       age: 0,
     });
 
@@ -2160,7 +2211,9 @@
     ball.countedResult = true;
     const isClean = !ball.touchedRim;
     const basePts = isClean ? 3 : 2;
-    const pts = game.feverActive ? basePts * 2 : basePts;
+    let pts = game.feverActive ? basePts * 2 : basePts;
+    const krabsBonus = game.bonusPointTimer > 0;
+    if (krabsBonus) pts += 2;
 
     game.score += pts;
     game.made += 1;
@@ -2181,6 +2234,9 @@
     if (game.feverActive) {
       addPopup(game.hoopX, game.hoopY - 50, 'FEVER x2!', '#ffeb3b', 18);
     }
+    if (krabsBonus) {
+      addPopup(game.hoopX + 46, game.hoopY - 34, '💰 +2', '#ffe082', 20);
+    }
 
     spawnBurst(
       game.hoopX,
@@ -2194,7 +2250,7 @@
     SoundEngine.swish(isClean, game.feverActive);
 
     // 4-streak random attack trigger!
-    if (game.attackGauge >= 5) {
+    if (ENABLE_STREAK_ATTACK && game.attackGauge >= 5) {
       game.attackGauge = 0;
       game.attacksSent += 1;
       const types = ['eat', 'rudolph', 'clarinet'];
@@ -2210,6 +2266,7 @@
       }
     }
 
+
     updateHud();
     sendScoreUpdate();
   }
@@ -2217,8 +2274,6 @@
   function handleBallMissed(ball) {
     if (ball.scored || ball.countedResult) return;
     ball.countedResult = true;
-    // Streak protection: misses during (or shot during) an incoming gimmick don't break the streak
-    if (ball.underAttack || game.activeGimmick) return;
     if (game.streak > 0 || game.attackGauge > 0) {
       game.streak = 0;
       game.attackGauge = 0;
@@ -2329,6 +2384,10 @@
     // Update active gimmick
     updateGimmick(dt);
 
+    // Item effect timers
+    updateItems(dt);
+    updateSkillTimers(dt);
+
     // Simulate VS AI opponent scoring & ~15s random gimmick attacks
     if (appState.mode === 'ai') {
       updateAiOpponent(dt);
@@ -2377,8 +2436,8 @@
     // Sub-stepped ball physics (4 substeps for crisp rim/backboard collision)
     const SUBSTEPS = 4;
     const subDt = dt / SUBSTEPS;
-    const rimLeftX = game.hoopX - RIM_HALF_W;
-    const rimRightX = game.hoopX + RIM_HALF_W;
+    const rimLeftX = game.hoopX - rimHalfW();
+    const rimRightX = game.hoopX + rimHalfW();
     const bbLeft = game.hoopX - BB_W / 2;
     const bbRight = game.hoopX + BB_W / 2;
     const bbTop = game.hoopY + BB_OFFSET_Y;
@@ -2405,6 +2464,9 @@
           eaten = true;
           break;
         }
+
+        // Patrick's rock (skill) blocks shots in front of the hoop
+        rockBlocks(b);
 
         // Left & right wall bounces (only when not blasted away by Rudolph)
         if (!b.blocked) {
@@ -2476,7 +2538,7 @@
             b.vy > 0 &&
             b.prevY <= game.hoopY + 4 &&
             b.y > game.hoopY + 4 &&
-            Math.abs(b.x - game.hoopX) < (b.touchedRim ? SCORE_HALF_WINDOW_RIM : SCORE_HALF_WINDOW)
+            Math.abs(b.x - game.hoopX) < (b.touchedRim ? SCORE_HALF_WINDOW_RIM : SCORE_HALF_WINDOW) + rimBonus()
           ) {
             handleBallScored(b);
             // Gentle net drag slows ball slightly as it swishes through net
@@ -2747,7 +2809,7 @@
     ctx.lineWidth = 7;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.ellipse(hx, hy, RIM_HALF_W, 8, 0, Math.PI, Math.PI * 2);
+    ctx.ellipse(hx, hy, rimHalfW(), 8, 0, Math.PI, Math.PI * 2);
     ctx.stroke();
   }
 
@@ -2756,11 +2818,11 @@
     const hx = game.hoopX + shakeX;
     const hy = game.hoopY;
 
-    const topL = hx - RIM_HALF_W + 2;
-    const topR = hx + RIM_HALF_W - 2;
+    const topL = hx - rimHalfW() + 2;
+    const topR = hx + rimHalfW() - 2;
     const netH = 62 + game.netStretchY;
-    const botL = hx - RIM_HALF_W * 0.6 + game.netSwayX;
-    const botR = hx + RIM_HALF_W * 0.6 + game.netSwayX;
+    const botL = hx - rimHalfW() * 0.6 + game.netSwayX;
+    const botR = hx + rimHalfW() * 0.6 + game.netSwayX;
     const midY = hy + netH * 0.52;
     const botY = hy + netH;
 
@@ -2809,18 +2871,19 @@
     ctx.lineWidth = 7.5;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.ellipse(hx, hy, RIM_HALF_W, 8, 0, 0, Math.PI);
+    ctx.ellipse(hx, hy, rimHalfW(), 8, 0, 0, Math.PI);
     ctx.stroke();
 
     // Specular rim nodes on left & right ends
     ctx.fillStyle = '#ff8a65';
     ctx.beginPath();
-    ctx.arc(hx - RIM_HALF_W, hy, 3.2, 0, Math.PI * 2);
-    ctx.arc(hx + RIM_HALF_W, hy, 3.2, 0, Math.PI * 2);
+    ctx.arc(hx - rimHalfW(), hy, 3.2, 0, Math.PI * 2);
+    ctx.arc(hx + rimHalfW(), hy, 3.2, 0, Math.PI * 2);
     ctx.fill();
   }
 
   function drawAimPreview(ctx) {
+    if (game.reverseAimTimer > 0) return; // aim guide hidden while reversed
     if (!game.dragging || !game.readyBall) return;
     const vel = computeLaunchVelocity(game.dragStartX, game.dragStartY, game.dragCurrX, game.dragCurrY);
     if (!vel) return;
@@ -2908,6 +2971,10 @@
     // 4. Front red rim & swaying net
     drawFrontRimAndNet(gameCtx);
 
+    // 4b. Gift box & item shield ring
+    drawItemShields(gameCtx, now);
+    drawRock(gameCtx, now);
+
     // 5. Active Gimmick Characters (Santa Eat, Rudolph Kick, Clarinet Wave)
     if (game.activeGimmick) {
       const g = game.activeGimmick;
@@ -2979,6 +3046,408 @@
     gameCtx.restore();
   }
 
+
+  // ==================== ITEMS (secret item, one per match) ====================
+  const ITEMS = {
+    mirror: { icon: '🪞', name: '반사 거울' },
+    steal: { icon: '🔄', name: '점수 훔치기' },
+    bigrim: { icon: '🏀', name: '골대 확대' },
+    immune: { icon: '⏸️', name: '방해 면역' },
+  };
+  const STEAL_CUTOFF_ELAPSED = 40;
+  const ITEM_EFFECT_SEC = 5;
+  const BIGRIM_SCALE = 1.32;
+
+  function rimHalfW() {
+    return RIM_HALF_W * (game.bigRimTimer > 0 ? BIGRIM_SCALE : 1);
+  }
+  function rimBonus() {
+    return game.bigRimTimer > 0 ? (rimHalfW() - RIM_HALF_W) : 0;
+  }
+  function matchElapsed() {
+    return MATCH_DURATION - game.timeLeft;
+  }
+  function stealAllowedNow() {
+    return matchElapsed() < STEAL_CUTOFF_ELAPSED;
+  }
+  function currentOppScore() {
+    if (appState.mode === 'ai') return game.ai.score;
+    return appState.oppLiveScoreKnown ? appState.oppLiveScore : 0;
+  }
+
+  // Each player gets exactly one secret item at the start of every match/rematch (uniform random).
+  function grantSecretItem() {
+    const ids = ['mirror', 'steal', 'bigrim', 'immune'];
+    game.heldItem = ENABLE_ITEMS ? ids[Math.floor(Math.random() * ids.length)] : null;
+    updateItemUI();
+    if (ENABLE_ITEMS) {
+      const it = ITEMS[game.heldItem];
+      showToast('🎁 비밀 아이템 지급: ' + it.icon + ' ' + it.name + ' (나만 알아요!)', false, 2600);
+    }
+  }
+
+
+  function updateItems(dt) {
+    if (game.bigRimTimer > 0) {
+      game.bigRimTimer = Math.max(0, game.bigRimTimer - dt);
+      if (game.bigRimTimer === 0) showToast('🏀 골대 확대 효과가 끝났어요.', false, 1200);
+    }
+    if (game.immuneTimer > 0) {
+      game.immuneTimer = Math.max(0, game.immuneTimer - dt);
+      if (game.immuneTimer === 0) showToast('⏸️ 방해 면역 효과가 끝났어요.', false, 1200);
+    }
+    updateItemUI();
+  }
+
+  function updateItemUI() {
+    const btn = dom.btnItem;
+    if (!btn) return;
+    const id = game.heldItem;
+    btn.classList.toggle('hidden', !ENABLE_ITEMS || !screens.game.classList.contains('active'));
+    btn.classList.toggle('secret', !!id);
+    if (id) {
+      btn.classList.add('has-item');
+      const stealLocked = id === 'steal' && !stealAllowedNow();
+      btn.disabled = stealLocked || game.ended;
+      btn.classList.toggle('locked', stealLocked);
+      dom.itemIcon.textContent = ITEMS[id].icon;
+      dom.itemName.textContent = stealLocked ? '40초 이후 사용 불가' : ITEMS[id].name;
+    } else {
+      btn.classList.remove('has-item', 'locked');
+      btn.disabled = true;
+      dom.itemIcon.textContent = '🎁';
+      dom.itemName.textContent = '사용 완료';
+    }
+    const fx = [];
+    if (game.mirrorArmed) fx.push('🪞 반사 대기');
+    if (game.bigRimTimer > 0) fx.push('🏀 골대 확대 ' + Math.ceil(game.bigRimTimer) + 's');
+    if (game.immuneTimer > 0) fx.push('⏸️ 방해 면역 ' + Math.ceil(game.immuneTimer) + 's');
+    if (dom.itemEffects) {
+      dom.itemEffects.textContent = fx.join(' · ');
+      dom.itemEffects.classList.toggle('hidden', fx.length === 0);
+    }
+  }
+
+  function useHeldItem() {
+    if (!ENABLE_ITEMS) return;
+    const id = game.heldItem;
+    if (!id || game.ended || !(game.running || screens.game.classList.contains('active'))) return;
+    SoundEngine.unlock();
+
+    if (id === 'steal') {
+      if (!stealAllowedNow()) {
+        showToast('🔄 점수 훔치기는 경기 시작 후 40초 전까지만 쓸 수 있어요.', true, 2000);
+        return;
+      }
+      const opp = currentOppScore();
+      if (game.score >= opp) {
+        showToast('🔄 점수 훔치기는 상대보다 점수가 낮을 때만 쓸 수 있어요.', true, 2000);
+        return;
+      }
+      const amount = Math.floor((opp - game.score) / 2);
+      if (amount <= 0) {
+        showToast('🔄 점수 차이가 너무 작아서 훔칠 수 없어요.', true, 1800);
+        return;
+      }
+      game.heldItem = null;
+      game.itemsUsed += 1;
+      game.score += amount;
+      addPopup(WORLD_W / 2, 330, '🔄 점수 훔치기! +' + amount, '#fff59d', 26);
+      if (appState.mode === 'ai') {
+        game.ai.score = Math.max(0, game.ai.score - amount);
+        showToast('🔄 컴퓨터 AI에게서 ' + amount + '점을 가져왔어요!', false, 2000);
+      } else {
+        sendSteal(amount);
+        showToast('🔄 상대에게서 ' + amount + '점을 가져왔어요!', false, 2000);
+      }
+      updateHud();
+      sendScoreUpdate();
+      updateItemUI();
+      return;
+    }
+
+    game.heldItem = null;
+    game.itemsUsed += 1;
+    if (id === 'mirror') {
+      game.mirrorArmed = true;
+      showToast('🪞 반사 거울 준비! 다음 방해를 상대에게 되돌려요.', false, 2000);
+    } else if (id === 'bigrim') {
+      game.bigRimTimer = ITEM_EFFECT_SEC;
+      showToast('🏀 골대 확대! 5초 동안 골대가 커져요.', false, 2000);
+    } else if (id === 'immune') {
+      game.immuneTimer = ITEM_EFFECT_SEC;
+      showToast('⏸️ 방해 면역! 5초 동안 방해를 받지 않아요.', false, 2000);
+    }
+    SoundEngine.powerup();
+    updateItemUI();
+  }
+
+  function sendSteal(amount) {
+    clearPendingSteal();
+    game.stealSeq += 1;
+    const id = (appState.currentMatchId || 'm') + '-steal-' + game.stealSeq;
+    const pending = { id, amount, retry: null, timeout: null };
+    game.pendingSteal = pending;
+    sendPeerMessage({ type: 'STEAL', id, amount });
+    pending.retry = setInterval(() => {
+      if (game.pendingSteal !== pending) return;
+      sendPeerMessage({ type: 'STEAL', id, amount });
+    }, 400);
+    pending.timeout = setTimeout(() => {
+      if (game.pendingSteal !== pending) return;
+      clearPendingSteal();
+    }, 6000);
+  }
+  function clearPendingSteal() {
+    if (game.pendingSteal) {
+      clearInterval(game.pendingSteal.retry);
+      clearTimeout(game.pendingSteal.timeout);
+      game.pendingSteal = null;
+    }
+  }
+
+  function receiveAttack(type, reflected) {
+    if (!GIMMICK_INFO[type]) return;
+    if (game.ended) return;
+    if (game.immuneTimer > 0) {
+      showToast('⏸️ 방해 면역! 방해를 막아냈어요.', false, 1600);
+      addPopup(WORLD_W / 2, 360, '⏸️ 면역!', '#80d8ff', 24);
+      return;
+    }
+    if (game.mirrorArmed && !reflected) {
+      game.mirrorArmed = false;
+      if (appState.mode === 'multi') {
+        sendPeerMessage({ type: 'ATTACK', gimmick: type, reflected: true });
+      } else {
+        game.ai.disruptedTimer = 4.2;
+      }
+      showToast('🪞 반사! 방해를 상대에게 되돌려 보냈어요!', false, 2000);
+      addPopup(WORLD_W / 2, 360, '🪞 반사!', '#f8bbd0', 26);
+      updateItemUI();
+      return;
+    }
+    if (reflected) {
+      showToast('🪞 상대가 방해를 반사했어요! 내 방해가 돌아옵니다!', true, 2200);
+    }
+    enqueueGimmick(type);
+  }
+
+
+  function drawItemShields(ctx, now) {
+    if (game.immuneTimer > 0 || game.mirrorArmed) {
+      ctx.save();
+      ctx.globalAlpha = 0.55 + Math.sin(now * 0.008) * 0.15;
+      ctx.strokeStyle = game.immuneTimer > 0 ? '#80d8ff' : '#f48fb1';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(game.hoopX, game.hoopY, rimHalfW() + 26, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+
+  // ==================== CHARACTER SKILLS (once per match) ====================
+  const SKILLS = {
+    spongebob: { icon: '🍔', name: '게살버거 연속 굽기', banner: '🍔 게살버거 연속 굽기! 5초 동안 빠른 연사!' },
+    squidward: { icon: '🎷', name: '예술혼 클라리넷', banner: '🎷 예술혼 클라리넷! 상대의 좌우 조준을 4초 동안 뒤집어요!' },
+    patrick: { icon: '🪨', name: '바위 밑 낮잠', banner: '🪨 바위 밑 낮잠! 상대 골대 앞을 바위로 막아요!' },
+    krabs: { icon: '💰', name: '돈 세는 중', banner: '💰 돈 세는 중! 5초 동안 골마다 +2점!' },
+    plankton: { icon: '🧪', name: '비밀 레시피 훔치기', banner: '🧪 비밀 레시피 훔치기!' },
+    sandy: { icon: '🥋', name: '가라데 킥', banner: '🥋 가라데 킥! 방해 제거 + 3초 면역!' },
+  };
+  const ROCK_DURATION = 3.0;
+  const REVERSE_AIM_DURATION = 4.0;
+
+  function mySkillId() {
+    return SKILLS[appState.myCharacter] ? appState.myCharacter : 'spongebob';
+  }
+
+  function showSkillBanner(text) {
+    const el = dom.skillBanner;
+    if (!el) return;
+    el.textContent = text;
+    el.classList.remove('hidden');
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.style.animation = '';
+    clearTimeout(game.skillBannerTimer);
+    game.skillBannerTimer = setTimeout(() => el.classList.add('hidden'), 1800);
+  }
+
+  function updateSkillUI() {
+    const btn = dom.btnSkill;
+    if (!btn) return;
+    const sk = SKILLS[mySkillId()];
+    btn.classList.toggle('hidden', !ENABLE_SKILLS || !screens.game.classList.contains('active'));
+    dom.skillIcon.textContent = sk.icon;
+    dom.skillName.textContent = sk.name;
+    const used = !!game.skillUsed;
+    btn.disabled = used || game.ended || !(game.running || screens.game.classList.contains('active'));
+    btn.classList.toggle('used', used);
+    dom.skillState.textContent = used ? '사용 완료' : '1회 사용';
+  }
+
+  function useSkill() {
+    if (!ENABLE_SKILLS) return;
+    if (game.skillUsed || game.ended || !(game.running || screens.game.classList.contains('active'))) return;
+    SoundEngine.unlock();
+    const id = mySkillId();
+    game.skillUsed = true;
+    const isMulti = appState.mode === 'multi';
+
+    if (id === 'spongebob') {
+      game.rapidTimer = 5;
+      showSkillBanner(SKILLS.spongebob.banner);
+    } else if (id === 'krabs') {
+      game.bonusPointTimer = 5;
+      showSkillBanner(SKILLS.krabs.banner);
+    } else if (id === 'sandy') {
+      const had = !!game.activeGimmick || game.gimmickQueue.length > 0 || game.rockTimer > 0;
+      game.activeGimmick = null;
+      game.gimmickQueue = [];
+      game.rockTimer = 0;
+      game.reverseAimTimer = 0;
+      game.immuneTimer = Math.max(game.immuneTimer, 3);
+      dom.warningBanner.classList.add('hidden');
+      showSkillBanner(had ? SKILLS.sandy.banner : '🥋 가라데 준비! 3초 면역!');
+      spawnBurst(WORLD_W / 2, 420, 20, ['#fff59d', '#ffffff', '#ff8a80'], 80, 220);
+    } else if (id === 'squidward') {
+      showSkillBanner(SKILLS.squidward.banner);
+      if (isMulti) sendPeerMessage({ type: 'SKILL', skill: 'squidward' });
+      else game.ai.disruptedTimer = 3;
+    } else if (id === 'patrick') {
+      showSkillBanner(SKILLS.patrick.banner);
+      if (isMulti) sendPeerMessage({ type: 'SKILL', skill: 'patrick' });
+      else game.ai.disruptedTimer = 3.5;
+    } else if (id === 'plankton') {
+      showSkillBanner(SKILLS.plankton.banner);
+      if (isMulti) {
+        sendPeerMessage({ type: 'SKILL', skill: 'plankton' });
+      } else {
+        game.ai.disruptedTimer = 3;
+        showToast('🧪 컴퓨터 AI의 방해 준비를 흐트러뜨렸어요!', false, 1800);
+      }
+    }
+    SoundEngine.powerup();
+    updateSkillUI();
+    updateHud();
+  }
+
+  // Opponent used a skill against me
+  function receiveSkill(skill, reflected) {
+    if (game.ended) return;
+    const hostile = skill === 'squidward' || skill === 'patrick' || skill === 'plankton';
+    if (!hostile) return;
+
+    if (game.immuneTimer > 0) {
+      showToast('⏸️ 면역! 상대 스킬을 막아냈어요.', false, 1600);
+      if (skill === 'plankton') sendPeerMessage({ type: 'SKILL_RESULT', skill: 'plankton', blocked: true });
+      return;
+    }
+    if (game.mirrorArmed && (skill === 'squidward' || skill === 'patrick')) {
+      game.mirrorArmed = false;
+      sendPeerMessage({ type: 'SKILL', skill, reflected: true });
+      showToast('🪞 반사! 상대 스킬을 되돌려 보냈어요!', false, 2000);
+      updateItemUI();
+      return;
+    }
+
+    const prefix = reflected ? '🪞 반사당함! ' : '';
+    if (skill === 'squidward') {
+      game.reverseAimTimer = REVERSE_AIM_DURATION;
+      SoundEngine.gimmickClarinet();
+      showToast(prefix + '🎷 상대의 예술혼 클라리넷! 4초 동안 좌우 조준이 반대가 되고 조준선이 사라져요!', true, 2400);
+    } else if (skill === 'patrick') {
+      game.rockTimer = ROCK_DURATION;
+      showToast(prefix + '🪨 상대의 바위가 골대 앞을 막아요!', true, 2000);
+    } else if (skill === 'plankton') {
+      if (game.heldItem) {
+        const stolen = game.heldItem;
+        game.heldItem = null;
+        sendPeerMessage({ type: 'SKILL_RESULT', skill: 'plankton', item: stolen });
+        showToast('🧪 플랑크톤이 ' + ITEMS[stolen].icon + ' ' + ITEMS[stolen].name + ' 아이템을 훔쳐갔어요!', true, 2400);
+        updateItemUI();
+      } else {
+        game.attackGauge = 0;
+        sendPeerMessage({ type: 'SKILL_RESULT', skill: 'plankton', gaugeReset: true });
+        showToast('🧪 플랑크톤이 내 방해 게이지를 0으로 만들었어요!', true, 2200);
+        updateHud();
+      }
+    }
+  }
+
+  function updateSkillTimers(dt) {
+    if (game.rapidTimer > 0) game.rapidTimer = Math.max(0, game.rapidTimer - dt);
+    if (game.bonusPointTimer > 0) game.bonusPointTimer = Math.max(0, game.bonusPointTimer - dt);
+    if (game.reverseAimTimer > 0) game.reverseAimTimer = Math.max(0, game.reverseAimTimer - dt);
+    if (game.rockTimer > 0) game.rockTimer = Math.max(0, game.rockTimer - dt);
+    updateSkillUI();
+  }
+
+  function drawRock(ctx, now) {
+    if (!(game.rockTimer > 0)) return;
+    const x = game.hoopX;
+    const y = game.hoopY + 58;
+    const fade = Math.min(1, game.rockTimer / 0.4);
+    ctx.save();
+    ctx.globalAlpha = fade;
+    ctx.translate(x, y + Math.sin(now * 0.02) * 1.5);
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.beginPath();
+    ctx.ellipse(0, 40, 62, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#8d8d8d';
+    ctx.strokeStyle = '#3e3e3e';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-62, 36);
+    ctx.quadraticCurveTo(-70, -10, -34, -34);
+    ctx.quadraticCurveTo(0, -52, 36, -32);
+    ctx.quadraticCurveTo(70, -8, 62, 36);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#a8a8a8';
+    ctx.beginPath();
+    ctx.ellipse(-18, -14, 16, 9, -0.4, 0, Math.PI * 2);
+    ctx.fill();
+    // Patrick sleeping on top
+    ctx.fillStyle = '#f48fb1';
+    ctx.strokeStyle = '#ad4f74';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(14, -40, 22, 12, -0.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = '#7a2d4c';
+    ctx.beginPath();
+    ctx.moveTo(4, -42); ctx.lineTo(12, -42);
+    ctx.moveTo(18, -43); ctx.lineTo(26, -43);
+    ctx.stroke();
+    ctx.font = "900 16px 'Jua', sans-serif";
+    ctx.fillStyle = '#fff';
+    ctx.fillText('💤', 40, -52);
+    ctx.restore();
+  }
+
+  function rockBlocks(ball) {
+    if (!(game.rockTimer > 0) || ball.scored || ball.blocked) return false;
+    const dx = ball.x - game.hoopX;
+    const dy = ball.y - (game.hoopY + 58);
+    if (Math.abs(dx) < 62 + ball.r * 0.5 && dy > -44 - ball.r * 0.5 && dy < 40 + ball.r && ball.vy < 200 && ball.y < 440) {
+      ball.blocked = true;
+      handleBallMissed(ball);
+      ball.vy = Math.abs(ball.vy) * 0.35 + 120;
+      ball.vx = (dx >= 0 ? 1 : -1) * (160 + Math.random() * 120);
+      SoundEngine.clank();
+      spawnBurst(ball.x, ball.y, 12, ['#bdbdbd', '#ffffff', '#eeeeee'], 60, 180);
+      addPopup(game.hoopX, game.hoopY + 10, '🪨 퍽!', '#eeeeee', 24);
+      return false; // keep ball, bounced away
+    }
+    return false;
+  }
+
   // ==================== COUNTDOWN & MATCH LIFECYCLE ====================
   function beginCountdownAndStart(startAtTimestamp) {
     appState.returnToWaiting = false;
@@ -2990,6 +3459,9 @@
 
     resetGameState();
     showScreen('game');
+    grantSecretItem();
+    updateItemUI();
+    updateSkillUI();
     startGameLoop();
 
     // Sync with host startAt, clamped sensibly against huge device clock skew
@@ -3085,12 +3557,12 @@
 
     // Periodic AI random gimmick attack (~15s +/- 2s interval)
     ai.attackTimer -= dt;
-    if (ai.attackTimer <= 0) {
+    if (ENABLE_STREAK_ATTACK && ai.attackTimer <= 0) {
       ai.attackTimer = 13.0 + Math.random() * 4.0;
       const types = ['eat', 'rudolph', 'clarinet'];
       const chosen = types[Math.floor(Math.random() * types.length)];
       ai.attacksSent += 1;
-      enqueueGimmick(chosen);
+      receiveAttack(chosen, false);
     }
   }
 
@@ -3460,9 +3932,59 @@
 
       case 'ATTACK':
         if (game.running && !game.ended && GIMMICK_INFO[msg.gimmick]) {
-          enqueueGimmick(msg.gimmick);
+          receiveAttack(msg.gimmick, !!msg.reflected);
         }
         break;
+
+      case 'SKILL':
+        if (ENABLE_SKILLS && game.running && !game.ended) receiveSkill(msg.skill, !!msg.reflected);
+        break;
+
+      case 'SKILL_RESULT':
+        if (msg.skill === 'plankton') {
+          if (msg.blocked) {
+            showToast('🧪 상대가 면역으로 비밀 레시피 훔치기를 막았어요.', true, 2000);
+          } else if (msg.item && ITEMS[msg.item]) {
+            if (!game.heldItem) {
+              game.heldItem = msg.item;
+              showToast('🧪 상대의 ' + ITEMS[msg.item].icon + ' ' + ITEMS[msg.item].name + ' 아이템을 훔쳐왔어요!', false, 2400);
+            } else {
+              showToast('🧪 상대의 아이템을 빼앗아 없애버렸어요! (이미 아이템이 있어 가져오진 못했어요)', false, 2600);
+            }
+            updateItemUI();
+          } else if (msg.gaugeReset) {
+            showToast('🧪 상대는 아이템이 없어서 상대의 방해 게이지를 0으로 만들었어요!', false, 2200);
+          }
+        }
+        break;
+
+      case 'STEAL': {
+        const id = String(msg.id || '');
+        const amount = Math.max(0, Math.floor(Number(msg.amount) || 0));
+        if (!game.appliedSteals) game.appliedSteals = new Set();
+        if (id && !game.appliedSteals.has(id) && !game.ended) {
+          game.appliedSteals.add(id);
+          game.score = Math.max(0, game.score - amount);
+          showToast('🔄 상대가 점수 훔치기! -' + amount + '점', true, 2200);
+          addPopup(WORLD_W / 2, 330, '🔄 -' + amount + '점 도둑맞음!', '#ff8a80', 24);
+          updateHud();
+        }
+        sendPeerMessage({ type: 'STEAL_ACK', id, score: game.score });
+        sendScoreUpdate();
+        break;
+      }
+
+      case 'STEAL_ACK': {
+        const p = game.pendingSteal;
+        if (p && msg.id === p.id) clearPendingSteal();
+        const sc = Number(msg.score);
+        if (Number.isFinite(sc)) {
+          appState.oppLiveScore = Math.max(0, Math.round(sc));
+          appState.oppLiveScoreKnown = true;
+          updateOppScoreHud();
+        }
+        break;
+      }
 
       case 'FINISH':
         appState.oppFinishData = {
@@ -3766,6 +4288,9 @@
     resetGameState();
     renderProfiles();
     showScreen('game');
+    grantSecretItem();
+    updateItemUI();
+    updateSkillUI();
     startGameLoop();
     activateMatchClock(MATCH_DURATION);
     showToast('VS AI 대결 시작! 컴퓨터가 ~15초마다 방해를 보냅니다!', false, 2400);
@@ -3853,6 +4378,22 @@
     });
 
     // In-Game HUD & Practice Test Buttons
+    if (dom.btnSkill) {
+      dom.btnSkill.addEventListener('click', (e) => {
+        e.stopPropagation();
+        useSkill();
+      });
+      dom.btnSkill.addEventListener('pointerdown', (e) => e.stopPropagation());
+    }
+
+    if (dom.btnItem) {
+      dom.btnItem.addEventListener('click', (e) => {
+        e.stopPropagation();
+        useHeldItem();
+      });
+      dom.btnItem.addEventListener('pointerdown', (e) => e.stopPropagation());
+    }
+
     dom.btnMute.addEventListener('click', () => {
       SoundEngine.unlock();
       SoundEngine.toggleMute();
@@ -3980,7 +4521,18 @@
   }
 
   // ==================== BOOTSTRAP ====================
+  function applyFeatureSwitches() {
+    if (!ENABLE_STREAK_ATTACK) {
+      document.querySelectorAll('.tip-streak').forEach((el) => el.classList.add('hidden'));
+      const row = document.getElementById('hud-gauge-row');
+      if (row) row.classList.add('no-attack-gauge');
+    }
+    if (!ENABLE_ITEMS) document.querySelectorAll('.tip-items').forEach((el) => el.classList.add('hidden'));
+    if (!ENABLE_SKILLS) document.querySelectorAll('.tip-skills').forEach((el) => el.classList.add('hidden'));
+  }
+
   function init() {
+    applyFeatureSwitches();
     loadSavedProfile();
     buildPickers();
     bindEvents();

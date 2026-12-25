@@ -43,7 +43,7 @@
             <span class="title-top">크리스마스</span>
             <span class="title-main">오락실 농구 대결</span>
           </h1>
-          <p class="game-subtitle">60초 1:1 슛 대결 · 5연속 골로 징징이 방해 발사!</p>
+          <p class="game-subtitle">60초 1:1 슛 대결<span class="tip-streak"> · 5연속 골로 징징이 방해 발사!</span></p>
         </div>
 
         <div class="hero-emblem" aria-hidden="true">
@@ -104,6 +104,8 @@
         <div class="lobby-tips">
           <span>❄️ 일반골 2점 · 클린샷 3점</span>
           <span>🔥 마지막 20초 피버 x2 · 골대 대각선 이동</span>
+          <span class="tip-items">🎁 경기 시작 시 비밀 아이템 1개 지급</span>
+          <span class="tip-skills">✨ 캐릭터마다 고유 스킬 1회</span>
         </div>
       </div>
     </section>
@@ -170,7 +172,9 @@
 
         <div class="waiting-rules-mini">
           <div>🏀 경기 중 상대 점수가 실시간으로 보여요!</div>
-          <div>⚡ 5연속 골 달성 시 랜덤 징징이 방해 발사! 🛡️ 방해받는 중엔 놓쳐도 연속골 유지</div>
+          <div class="tip-streak">⚡ 5연속 골 달성 시 랜덤 징징이 방해 발사!</div>
+          <div class="tip-items">🎁 경기 시작 시 비밀 아이템 1개 지급 (나만 볼 수 있어요)</div>
+          <div class="tip-skills">✨ 캐릭터 고유 스킬은 왼쪽 아래 버튼으로 한 판에 1번!</div>
         </div>
 
         <div class="waiting-footer">
@@ -211,7 +215,7 @@
         </div>
 
         <!-- 4-Streak Attack Gauge -->
-        <div class="hud-gauge-row">
+        <div class="hud-gauge-row" id="hud-gauge-row">
           <div class="gauge-label">
             <span>⚡ 5연속 방해</span>
             <span id="hud-combo-badge" class="combo-mini">0연속</span>
@@ -256,6 +260,21 @@
       <div id="gimmick-queue-badge" class="gimmick-queue-badge hidden">
         대기 방해: <span id="gimmick-queue-count">0</span>
       </div>
+
+      <!-- Secret item (bottom-right corner, one per match, only I can see what it is) -->
+      <button id="btn-item" class="item-slot hidden" type="button" disabled aria-label="아이템 사용">
+        <span id="item-icon" class="item-icon">🎁</span>
+        <span id="item-name" class="item-name">아이템 없음</span>
+      </button>
+      <div id="item-effects" class="item-effects hidden"></div>
+
+      <!-- Character skill (bottom-left corner, once per match) -->
+      <button id="btn-skill" class="skill-slot hidden" type="button" aria-label="캐릭터 스킬 사용">
+        <span id="skill-icon" class="skill-icon">🍔</span>
+        <span id="skill-name" class="skill-name">스킬</span>
+        <span id="skill-state" class="skill-state">1회 사용</span>
+      </button>
+      <div id="skill-banner" class="skill-banner hidden" role="status"></div>
 
       <!-- Drag Instruction Hint (fades out after first shot) -->
       <div id="drag-hint" class="drag-hint">
