@@ -1335,3 +1335,36 @@ body {
   padding-top: 14px;
   padding-bottom: 14px;
 }
+
+/* ==================== Scroll fix (lobby / waiting / result on short phones) ==================== */
+html,
+body {
+  touch-action: manipulation;
+}
+
+#screen-lobby,
+#screen-waiting,
+#screen-result {
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+#screen-lobby > *,
+#screen-waiting > *,
+#screen-result > * {
+  flex-shrink: 0;
+}
+
+.lobby-inner,
+.waiting-inner,
+.result-inner {
+  flex: 1 0 auto;
+}
+
+#screen-game,
+#screen-game * {
+  touch-action: none;
+}
