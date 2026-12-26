@@ -3693,6 +3693,7 @@
   }
 
   // ==================== PEERJS P2P MULTIPLAYER ====================
+  const APP_VERSION = 'v1.7';
   const PEER_OPTIONS = {
     debug: 1,
     config: {
@@ -3857,7 +3858,7 @@
     conn.on('open', () => {
       if (appState.conn !== conn) return;
       appState.peerConnected = true;
-      sendPeerMessage({ type: 'JOIN', nickname: appState.myNickname, character: appState.myCharacter });
+      sendPeerMessage({ type: 'JOIN', nickname: appState.myNickname, character: appState.myCharacter, version: APP_VERSION });
       updateWaitingUI();
       showToast('상대방과 연결되었습니다!');
     });
@@ -3887,6 +3888,9 @@
   function handlePeerMessage(msg) {
     switch (msg.type) {
       case 'JOIN':
+        if (msg.version !== APP_VERSION) {
+          showToast(`상대 버전(${msg.version || '구버전'})이 내 버전(${APP_VERSION})과 달라요. 둘 다 새로고침해 주세요!`, true, 6000);
+        }
       case 'PROFILE':
         if (msg.type === 'JOIN') appState.peerConnected = true;
         applyOpponentProfile(msg);

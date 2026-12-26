@@ -1500,3 +1500,14 @@ body {
 .no-attack-gauge .gauge-slots { visibility: hidden; }
 .item-slot.locked { opacity: 0.6; border-style: dashed; animation: none; cursor: default; }
 .item-slot.locked .item-name { font-size: 0.56rem; }
+
+.app-version {
+  text-align: center;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.55);
+  margin-top: 6px;
+  letter-spacing: 0.04em;
+}
+.app-version.waiting-version {
+  margin: 8px 0 0;
+}
