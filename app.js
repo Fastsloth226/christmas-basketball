@@ -3718,7 +3718,7 @@
   }
 
   // ==================== PEERJS P2P MULTIPLAYER ====================
-  const APP_VERSION = 'v1.8';
+  const APP_VERSION = 'v1.9';
   const PEER_OPTIONS = {
     debug: 1,
     config: {
@@ -4549,9 +4549,9 @@
       try {
         window.history.replaceState(null, '', window.location.pathname);
       } catch (_) {}
-      // Do not auto-join: let the invited player choose a nickname & character first.
-      showToast(`초대받은 방 [${roomParam}] · 닉네임과 캐릭터를 고른 뒤 [입장]을 눌러 주세요!`, false, 4200);
-      try { dom.nicknameInput.focus({ preventScroll: true }); } catch (_) {}
+      // Auto-join right away; nickname & character can be changed in the waiting room.
+      showToast(`초대받은 방 [${roomParam}]에 바로 입장해요! 이름·캐릭터는 대기실에서 바꿀 수 있어요.`, false, 3600);
+      setTimeout(() => joinRoom(roomParam), 300);
     }
   }
 
