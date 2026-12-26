@@ -3700,7 +3700,13 @@
         { urls: 'stun:stun.l.google.com:19302' },
         { urls: 'stun:stun1.l.google.com:19302' },
         { urls: 'stun:stun2.l.google.com:19302' },
+        // TURN relays (needed when both phones are on mobile data / different networks)
+        { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' },
+        { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
+        { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
+        { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' },
       ],
+      sdpSemantics: 'unified-plan',
     },
   };
   const START_RESEND_MS = 500;
@@ -4251,11 +4257,11 @@
 
     let connectTimeout = setTimeout(() => {
       if (appState.peer === peer && !appState.peerConnected) {
-        showToast('방을 찾을 수 없거나 응답이 없습니다.', true);
+        showToast('방을 찾을 수 없거나 응답이 없습니다. 방 코드와 방장 화면이 켜져 있는지 확인해 주세요.', true);
         cleanupPeer();
         showScreen('lobby');
       }
-    }, 9000);
+    }, 20000);
 
     peer.on('open', () => {
       if (appState.peer !== peer) return;
