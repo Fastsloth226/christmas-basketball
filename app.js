@@ -2145,6 +2145,17 @@
   }
 
   function launchBall(vx, vy) {
+    let autoGoal = false;
+    if (game.rapidTimer > 0 && !(game.reverseAimTimer > 0)) {
+      // SpongeBob skill: perfect auto-aim (disabled while Squidward's reversed aim is active)
+      autoGoal = true;
+      const apexY = game.hoopY - 150;
+      const up = Math.max(40, LAUNCH_Y - apexY);
+      const down = Math.max(10, game.hoopY + 6 - apexY);
+      vy = -Math.sqrt(2 * GRAVITY * up);
+      const t = Math.sqrt(2 * up / GRAVITY) + Math.sqrt(2 * down / GRAVITY);
+      vx = (game.hoopX - LAUNCH_X) / t;
+    }
     game.readyBall = false;
     game.respawnTimer = game.rapidTimer > 0 ? 0.02 : RESPAWN_DELAY;
     game.attempts += 1;
@@ -2170,6 +2181,7 @@
       scored: false,
       blocked: false,
       countedResult: false,
+      autoGoal,
       age: 0,
     });
 
@@ -2467,6 +2479,19 @@
 
         // Patrick's rock (skill) blocks shots in front of the hoop
         rockBlocks(b);
+
+        // SpongeBob skill: perfect aim that homes in on the moving hoop.
+        // Opponent disruptions above (burger, kick, rock) still apply.
+        if (b.autoGoal && !b.scored && !b.blocked) {
+          if (b.vy > 0) b.x += (game.hoopX - b.x) * Math.min(1, 10 * subDt);
+          if (b.vy > 0 && b.prevY <= game.hoopY + 4 && b.y > game.hoopY + 4) {
+            b.x = game.hoopX;
+            handleBallScored(b);
+            b.vx = 0;
+            b.vy *= 0.72;
+          }
+          continue;
+        }
 
         // Left & right wall bounces (only when not blasted away by Rudolph)
         if (!b.blocked) {
@@ -3249,7 +3274,7 @@
 
   // ==================== CHARACTER SKILLS (once per match) ====================
   const SKILLS = {
-    spongebob: { icon: '🍔', name: '게살버거 연속 굽기', banner: '🍔 게살버거 연속 굽기! 5초 동안 빠른 연사!' },
+    spongebob: { icon: '🍔', name: '게살버거 연속 굽기', banner: '🍔 게살버거 연속 굽기! 5초 동안 자동 조준 연사!' },
     squidward: { icon: '🎷', name: '예술혼 클라리넷', banner: '🎷 예술혼 클라리넷! 상대의 좌우 조준을 4초 동안 뒤집어요!' },
     patrick: { icon: '🪨', name: '바위 밑 낮잠', banner: '🪨 바위 밑 낮잠! 상대 골대 앞을 바위로 막아요!' },
     krabs: { icon: '💰', name: '돈 세는 중', banner: '💰 돈 세는 중! 5초 동안 골마다 +2점!' },
@@ -3693,7 +3718,7 @@
   }
 
   // ==================== PEERJS P2P MULTIPLAYER ====================
-  const APP_VERSION = 'v1.7';
+  const APP_VERSION = 'v1.8';
   const PEER_OPTIONS = {
     debug: 1,
     config: {
